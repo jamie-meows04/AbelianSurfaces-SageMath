@@ -1498,6 +1498,92 @@ class AbelianSurface:
         if self._weil_pairing_2(G, H) != 1:
             raise ValueError("the kernel is not isotropic")
 
+    @staticmethod
+    def _point_field(P: SurfacePoint) -> FiniteField:
+        r"""
+        Return the field of definition of the model of the point ``P``.
+
+        This is the base field of the surface whose point ``P`` is, which
+        may be an extension of the base field of the surface it is passed
+        to.
+
+        This is used by :meth:`AbelianSurfaceHom.__call__`.
+
+        INPUT:
+
+        - ``P`` -- a divisor class or a point of an elliptic product
+
+        OUTPUT: a finite field
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: K = F.extension(2, 'β')
+            sage: P = J.change_ring(K).random_element()
+            sage: J._point_field(P) is K, J._point_field(J()) is F
+            (True, True)
+
+        TESTS::
+
+            sage: E = EllipticCurve(F, [1, 0])
+            sage: A = EllipticProduct(E, E)
+            sage: A._point_field(A.change_ring(K)()) is K
+            True
+        """
+        if hasattr(P, 'uv'):
+            return P.uv()[0].base_ring()
+        return P[0].curve().base_ring()
+
+    def _extension(self, K: FiniteField) -> AbelianSurface:
+        r"""
+        Return ``self`` over the larger of `K` and the base field.
+
+        This is ``self`` if `K` is a subfield of the base field, and the
+        cached :meth:`change_ring` otherwise, so that the base changes of
+        composable maps compose.
+
+        This is used by :meth:`AbelianSurfaceHom.change_ring`.
+
+        INPUT:
+
+        - ``K`` -- finite field, a subfield or an extension of the base field
+
+        OUTPUT: an :class:`AbelianSurface`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: K = F.extension(2, 'β')
+            sage: J._extension(K) is J.change_ring(K)
+            True
+            sage: J._extension(F) is J._extension(F.prime_subfield()) is J
+            True
+
+        TESTS::
+
+            sage: JK = J.change_ring(K)
+            sage: JK._extension(F) is JK
+            True
+            sage: J._extension(GF(6143^4))
+            Traceback (most recent call last):
+            ...
+            TypeError: no coercion from Finite Field in ω of size 6143^2 to
+            Finite Field in z4 of size 6143^4: ...
+        """
+        F = self.base_ring()
+        if K is F or F.has_coerce_map_from(K):
+            return self
+        if not K.has_coerce_map_from(F):
+            raise TypeError(f"no coercion from {F} to {K}: points over {K} "
+                            f"cannot be mapped to a surface over {F}; use a "
+                            f"field constructed with .extension() from "
+                            f"both")
+        return self.change_ring(K)
+
 
 class HyperellipticJacobian_g2_generic(AbelianSurface,
                                        HyperellipticJacobian_g2_generic):
@@ -1632,6 +1718,7 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
         Fx = PolynomialRing(F, 'x')
         self._F = F
         self._Fx = F, Fx, Fx.gen()
+        self._extensions = {}
 
     @cached_method
     def curve(self) -> HyperellipticCurve_g2_finite_field:
@@ -1740,6 +1827,10 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
         over to `K`, unless they are given in ``kwargs``. The alias
         ``base_extend`` is also available.
 
+        Without ``kwargs``, the result is cached: the same surface is
+        returned for each `K`, and it is the codomain of the base changes of
+        maps to ``self`` (see :meth:`AbelianSurfaceHom.change_ring`).
+
         Note that the order of the points at infinity is recomputed over `K`,
         so `\infty_+` of the result may be `\infty_-` of ``self``; use
         :meth:`base_change_point` to map divisor classes.
@@ -1774,7 +1865,13 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
 
             sage: J.base_extend(K).polynomial().base_ring() is K
             True
+            sage: J.change_ring(K) is J.change_ring(K)
+            True
         """
+        cached = not kwargs
+        if cached and K in self._extensions:
+            return self._extensions[K]
+
         def coerce(data):
             try:
                 return tuple(None if c is None else K(c) for c in data)
@@ -1786,8 +1883,11 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
                            ('roots', self._roots)):
             if key not in kwargs and value is not None:
                 kwargs[key] = coerce(value)
-        return HyperellipticJacobian_g2_generic(self._curve.change_ring(K),
-                                                **kwargs)
+        JK = HyperellipticJacobian_g2_generic(self._curve.change_ring(K),
+                                              **kwargs)
+        if cached:
+            self._extensions[K] = JK
+        return JK
 
     base_extend = change_ring
 
@@ -5238,6 +5338,7 @@ class EllipticProduct(AbelianSurface, CartesianProduct):
         self._F = F
         Fx = PolynomialRing(F, 'x')
         self._Fx = F, Fx, Fx.gen()
+        self._extensions = {}
 
     @cached_method
     def zero(self) -> JacobianPoint:
@@ -5293,6 +5394,10 @@ class EllipticProduct(AbelianSurface, CartesianProduct):
 
         The alias ``base_extend`` is also available.
 
+        Without ``kwargs``, the result is cached: the same surface is
+        returned for each `K`, and it is the codomain of the base changes of
+        maps to ``self`` (see :meth:`AbelianSurfaceHom.change_ring`).
+
         INPUT:
 
         - ``K`` -- finite field containing the base field of ``self``
@@ -5316,10 +5421,17 @@ class EllipticProduct(AbelianSurface, CartesianProduct):
 
             sage: A.base_extend(K, custom_name="AK")
             AK
+            sage: A.change_ring(K) is A.change_ring(K)
+            True
         """
-        return EllipticProduct(self.E1.change_ring(K),
-                               self.E2.change_ring(K),
-                               **kwargs)
+        cached = not kwargs
+        if cached and K in self._extensions:
+            return self._extensions[K]
+        AK = EllipticProduct(self.E1.change_ring(K), self.E2.change_ring(K),
+                             **kwargs)
+        if cached:
+            self._extensions[K] = AK
+        return AK
 
     base_extend = change_ring
 

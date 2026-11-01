@@ -66,6 +66,7 @@ if TYPE_CHECKING:
     # Only for annotations: abelian_surfaces imports this module.
     from abelian_surfaces import (
         AbelianSurface, Int, KernelGens, Mat, PointMap, Points, SurfacePoint)
+    from sage.rings.finite_rings.finite_field_base import FiniteField
 
 
 class AbelianSurfaceHomset(Homset):
@@ -236,6 +237,8 @@ class AbelianSurfaceHom(Morphism):
         self._kernel_gens = tuple(kernel_gens)
         # Data saved by the constructor of ``self`` to speed up dual()
         self._dual_ingredients = {}
+        # Base changes of ``self``, by field (see change_ring())
+        self._extensions = {}
         # Isogenous surfaces over the same field share their Frobenius
         # polynomial, so pass on a cached one
         if domain.base_ring() is codomain.base_ring():
@@ -384,16 +387,20 @@ class AbelianSurfaceHom(Morphism):
         r"""
         Return the image of the point ``P`` under ``self``.
 
-        Unlike :meth:`Map.__call__`, the point is not coerced into the domain
-        first: points of the domain over an extension of the base field are
-        accepted by the factors that need them.
+        The point ``P`` may be defined over a subfield or an extension `K` of
+        the base field of the domain. A point over a subfield is first moved
+        to the domain with ``base_change_point``. A point over an extension
+        is mapped by the base change :meth:`change_ring` of ``self`` to `K`,
+        and its image is a point of the base change of the codomain to `K`.
 
         INPUT:
 
         - ``P`` -- a point of the domain (a divisor class or a point of an
-          elliptic product)
+          elliptic product), possibly over a subfield or an extension of its
+          base field
 
-        OUTPUT: a point of the codomain
+        OUTPUT: a point of the codomain, or of its base change to the field
+        of ``P``
 
         EXAMPLES::
 
@@ -405,12 +412,37 @@ class AbelianSurfaceHom(Morphism):
             sage: φ(D).parent() is φ.codomain().point_homset()
             True
 
+        A point over an extension is mapped through the base change of
+        ``self``::
+
+            sage: K = F.extension(2, 'β')
+            sage: P = J.change_ring(K).random_element()
+            sage: Q = φ(P); Q.parent() is φ.codomain().change_ring(K).point_homset()
+            True
+            sage: φ(2 * P) == 2 * Q
+            True
+            sage: φ.dual()(Q) == 2 * P
+            True
+
         TESTS::
 
             sage: φ(J(x, 0)) == φ(J(x^2 - 1, 0)) == φ.codomain()()
             True
+
+        A point of the base change to `K` of a point over the base field::
+
+            sage: φ(J.change_ring(K).base_change_point(D)) == (
+            ....:     φ.codomain().change_ring(K).base_change_point(φ(D)))
+            True
         """
-        return self._call_(P)
+        D = self.domain()
+        F, K = D.base_ring(), D._point_field(P)
+        if K is F or K == F:
+            return self._call_(P)
+        if F.has_coerce_map_from(K):
+            return self._call_(D.base_change_point(P))
+        φ = self.change_ring(K)
+        return φ._call_(φ.domain().base_change_point(P))
 
     def _call_(self, P):
         r"""
@@ -435,6 +467,316 @@ class AbelianSurfaceHom(Morphism):
             True
         """
         return P
+
+    def change_ring(self, K: FiniteField) -> AbelianSurfaceHom:
+        r"""
+        Return the base change of ``self`` to the field `K`.
+
+        Its domain and codomain are the base changes to `K` given by
+        ``change_ring`` (without keyword arguments) of the domain and the
+        codomain of ``self``, or the domain and codomain themselves when `K`
+        is a subfield of their base fields. Base changes are cached, so the
+        base changes of composable maps compose. The alias ``base_extend``
+        is also available.
+
+        Isomorphisms are base changed with the data from which their dual is
+        computed, and otherwise found among the isomorphisms of the base
+        changes. An isogeny is recomputed over `K` from its kernel and
+        composed with the isomorphism to the base change of its codomain
+        which agrees with ``self`` on random points over the base field.
+
+        Points over `K` are mapped with the base change automatically (see
+        :meth:`__call__`).
+
+        INPUT:
+
+        - ``K`` -- finite field, an extension of the base fields of the
+          domain and codomain constructed with a coercion from them (e.g.,
+          with ``F.extension(n)``)
+
+        OUTPUT: an :class:`AbelianSurfaceHom` from the base change of the
+        domain to that of the codomain
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: φ = J.isogeny22((x, x^2 - 1))
+            sage: K = F.extension(2, 'β')
+            sage: φK = φ.change_ring(K)
+            sage: φK.domain() is J.change_ring(K)
+            True
+            sage: φK.codomain() is φ.codomain().change_ring(K)
+            True
+            sage: D = J.lift_xx(F(2), F(3))
+            sage: φK(φK.domain().base_change_point(D)) == (
+            ....:     φK.codomain().base_change_point(φ(D)))
+            True
+            sage: P = φK.domain().random_element()
+            sage: φK.dual()(φK(P)) == 2 * P
+            True
+
+        A chain through a product of elliptic curves::
+
+            sage: E1 = EllipticCurve(F, [-1, 0])
+            sage: E2 = EllipticCurve(F, [0, -1, 0, -4, 4])
+            sage: A = EllipticProduct(E1, E2)
+            sage: G = A.max_iso_22_subgroup_gens()[0]
+            sage: χ = A.isogeny22(G); B = χ.codomain()
+            sage: χ = B.isogeny22(B.max_iso_22_subgroup_gens()[1]) * χ
+            sage: P = A.change_ring(K).random_element()
+            sage: χ.dual()(χ(P)) == 4 * P
+            True
+
+        TESTS::
+
+            sage: φ.change_ring(K) is φK, φ.base_extend(F) is φ
+            (True, True)
+            sage: φK.change_ring(F) is φK
+            True
+        """
+        if K in self._extensions:
+            return self._extensions[K]
+        D, C = self.domain(), self.codomain()
+        if D._extension(K) is D and C._extension(K) is C:
+            return self
+        φ = self._change_ring(K)
+        self._extensions[K] = φ
+        return φ
+
+    base_extend = change_ring
+
+    def _change_ring(self, K: FiniteField) -> AbelianSurfaceHom:
+        r"""
+        Return the base change of ``self`` to the field `K`, which is not a
+        subfield of the base fields of both the domain and the codomain.
+
+        See :meth:`change_ring` for the method. Subclasses whose maps have no
+        dual ingredients or kernel generators may override this.
+
+        This is used by :meth:`change_ring`.
+
+        INPUT:
+
+        - ``K`` -- finite field
+
+        OUTPUT: an :class:`AbelianSurfaceHom`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: K = F.extension(2, 'β')
+            sage: γ = J.transform_to_type_1((x, x^2 - 1))
+            sage: γK = γ._change_ring(K)
+            sage: P = γK.domain().random_element()
+            sage: γK.dual()(γK(P)) == P
+            True
+
+        TESTS:
+
+        An isomorphism with no known inverse is found among the
+        isomorphisms of the base changes::
+
+            sage: ι = J.isomorphism(J, lambda D: -D)
+            sage: ι._change_ring(K)(P) == -P
+            True
+            sage: AbelianSurfaceHom(J, J, 3)._change_ring(K)(P) == P
+            True
+        """
+        D, C = self.domain(), self.codomain()
+        DK, CK = D._extension(K), C._extension(K)
+        ingredients = self._dual_ingredients
+        if type(self) is AbelianSurfaceHom:
+            # the base class acts as the identity
+            return AbelianSurfaceHom(DK, CK, self._reduced_degree,
+                                     self._change_points(DK))
+        if self._reduced_degree == 1:
+            if 'identity' in ingredients:
+                ι = AbelianSurfaceIsomorphism(DK, CK, lambda P: P)
+                ι._dual_ingredients['identity'] = True
+                return ι
+            if 'base_change' in ingredients:
+                return AbelianSurfaceIsomorphism._base_change(DK, CK)
+            if 'mobius' in ingredients:
+                M, e = ingredients['mobius']
+                F = DK.base_ring()
+                return DK.mobius_isomorphism(CK, tuple(F(c) for c in M),
+                                             F(e))
+            if 'product' in ingredients:
+                ι = self._change_ring_product(DK, CK)
+                if ι is not None:
+                    return ι
+            if 'factors' in ingredients:
+                first, second = ingredients['factors']
+                return second.change_ring(K)._composition_(
+                    first.change_ring(K), None)
+            return self._matching_isomorphism(DK.isomorphisms(CK), DK, CK)
+        if not self._kernel_gens:
+            raise NotImplementedError("the base change of a map with no "
+                                      "kernel generators is not known")
+        ψ = DK.isogeny22(self._change_points(DK))
+        B = ψ.codomain()
+        candidates = [AbelianSurfaceIsomorphism._base_change(B, CK)]
+        ι = self._matching_isomorphism(candidates, DK, CK, ψ,
+                                       raise_error=False)
+        if ι is None:
+            ι = self._matching_isomorphism(B.isomorphisms(CK), DK, CK, ψ)
+        return AbelianSurfaceHom_composite.from_factors(
+            [ψ, ι], ψ.kernel_gens())
+
+    def _change_points(self, DK: AbelianSurface) -> KernelGens:
+        r"""
+        Return the kernel generators of ``self`` as points of ``DK``, or
+        ``()`` if they are not defined over its base field.
+
+        This is used by :meth:`change_ring`.
+
+        INPUT:
+
+        - ``DK`` -- the base change of the domain of ``self``
+
+        OUTPUT: a tuple of points of ``DK``
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: φ = J.isogeny22((x, x^2 - 1))
+            sage: JK = J.change_ring(F.extension(2, 'β'))
+            sage: all(G.parent() is JK.point_homset()
+            ....:     for G in φ._change_points(JK))
+            True
+
+        TESTS::
+
+            sage: AbelianSurfaceHom(J, J)._change_points(JK)
+            ()
+        """
+        try:
+            return tuple(DK.base_change_point(G) for G in self._kernel_gens)
+        except (TypeError, ValueError):
+            return ()
+
+    def _change_ring_product(self, DK: AbelianSurface,
+                             CK: AbelianSurface
+                             ) -> AbelianSurfaceIsomorphism | None:
+        r"""
+        Return the base change from ``DK`` to ``CK`` of ``self``, a product of
+        isomorphisms of elliptic curves, or ``None`` if a factor is not a
+        Weierstraß isomorphism.
+
+        This is used by :meth:`change_ring`.
+
+        INPUT:
+
+        - ``DK``, ``CK`` -- the base changes of the domain and codomain
+
+        OUTPUT: an :class:`AbelianSurfaceIsomorphism` or ``None``
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: E1 = EllipticCurve(F, [-1, 0])
+            sage: E2 = EllipticCurve(F, [1, 1])
+            sage: A = EllipticProduct(E1, E2)
+            sage: AK = A.change_ring(F.extension(2, 'β'))
+            sage: σ = A.swap()
+            sage: σK = σ._change_ring_product(AK, σ.codomain().change_ring(
+            ....:     AK.base_ring()))
+            sage: P = AK.random_element()
+            sage: σK(P) == σK.codomain()(P[1], P[0])
+            True
+
+        TESTS::
+
+            sage: σK.dual()(σK(P)) == P
+            True
+        """
+        from sage.schemes.elliptic_curves.weierstrass_morphism import (
+            WeierstrassIsomorphism)
+        γ1, γ2, swap = self._dual_ingredients['product']
+        targets = (CK.E2, CK.E1) if swap else (CK.E1, CK.E2)
+        γs = []
+        for γ, E, Eʼ in zip((γ1, γ2), (DK.E1, DK.E2), targets):
+            if γ is None:
+                γs.append(None)
+            elif isinstance(γ, WeierstrassIsomorphism):
+                γs.append(WeierstrassIsomorphism(E, γ.tuple(), Eʼ))
+            else:
+                return None
+        return DK._product_isomorphism(CK, *γs, swap)
+
+    def _matching_isomorphism(
+        self,
+        candidates: list[AbelianSurfaceIsomorphism],
+        DK: AbelianSurface,
+        CK: AbelianSurface,
+        ψ: AbelianSurfaceHom | None = None,
+        raise_error: bool = True
+    ) -> AbelianSurfaceHom | None:
+        r"""
+        Return the first map ``ι`` of ``candidates`` such that ``ι * ψ`` is
+        the base change of ``self``, tested on three random points over the
+        base field of the domain.
+
+        If ``ψ`` is ``None``, the candidates themselves are tested.
+
+        This is used by :meth:`change_ring`.
+
+        INPUT:
+
+        - ``candidates`` -- list of isomorphisms from the codomain of ``ψ``
+          (or from ``DK``) to ``CK``
+
+        - ``DK``, ``CK`` -- the base changes of the domain and codomain
+
+        - ``ψ`` -- (default: ``None``) a map with domain ``DK``
+
+        - ``raise_error`` -- boolean (default: ``True``); whether to raise an
+          error, or return ``None``, if no candidate matches
+
+        OUTPUT: an :class:`AbelianSurfaceIsomorphism` or ``None``
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: JK = J.change_ring(F.extension(2, 'β'))
+            sage: ι = J.isomorphism(J, lambda D: -D)
+            sage: ιK = ι._matching_isomorphism(JK.isomorphisms(JK), JK, JK)
+            sage: P = JK.random_element(); ιK(P) == -P
+            True
+
+        TESTS::
+
+            sage: ι._matching_isomorphism([], JK, JK, raise_error=False)
+            sage: ι._matching_isomorphism([], JK, JK)
+            Traceback (most recent call last):
+            ...
+            ValueError: no isomorphism of the base changes matches this map
+        """
+        D = self.domain()
+        tests = []
+        for _ in range(3):
+            T = D.random_element()
+            TK = DK.base_change_point(T)
+            tests.append((TK if ψ is None else ψ._call_(TK),
+                          CK.base_change_point(self(T))))
+        for ι in candidates:
+            try:
+                if all(ι._call_(S) == SK for S, SK in tests):
+                    return ι
+            except (ArithmeticError, TypeError, ValueError):
+                continue
+        if raise_error:
+            raise ValueError("no isomorphism of the base changes matches "
+                             "this map")
+        return None
 
     def _composition_(self, right: AbelianSurfaceHom,
                       homset: Any) -> AbelianSurfaceHom:
@@ -1345,7 +1687,8 @@ class AbelianSurfaceIsomorphism(AbelianSurfaceHom):
         for the other maps of this module, points over extensions are
         accepted.
 
-        This is used by :meth:`dual` and :meth:`AbelianSurfaceIsogeny22.dual`.
+        This is used by :meth:`dual`, :meth:`AbelianSurfaceIsogeny22.dual`
+        and :meth:`AbelianSurfaceHom.change_ring`.
 
         INPUT:
 
@@ -1621,6 +1964,40 @@ class AbelianSurfaceHom_composite(AbelianSurfaceHom):
         for ψ in self._factors:
             P = ψ._call_(P)
         return P
+
+    def _change_ring(self, K: FiniteField) -> AbelianSurfaceHom_composite:
+        r"""
+        Return the base change of ``self`` to the field `K`, the composite
+        of the base changes of the factors.
+
+        This is used by :meth:`AbelianSurfaceHom.change_ring`.
+
+        INPUT:
+
+        - ``K`` -- finite field
+
+        OUTPUT: an :class:`AbelianSurfaceHom_composite`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: φ = J.isogeny22((x, x^2 - 1))
+            sage: φK = φ._change_ring(F.extension(2, 'β'))
+            sage: len(φK.factors()) >= len(φ.factors())
+            True
+
+        TESTS::
+
+            sage: all(G.parent() is φK.domain().point_homset()
+            ....:     for G in φK.kernel_gens())
+            True
+        """
+        DK = self.domain()._extension(K)
+        return AbelianSurfaceHom_composite.from_factors(
+            [ψ.change_ring(K) for ψ in self._factors],
+            self._change_points(DK))
 
     @cached_method
     def dual(self) -> AbelianSurfaceHom_composite:
