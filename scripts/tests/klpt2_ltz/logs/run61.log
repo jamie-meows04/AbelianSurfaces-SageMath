@@ -1,0 +1,2 @@
+trial 0 time 3.0s e = 3815 log_p(2^e) = 62.5 {'parity': 1, 'e': 3815, 'e2': 945, 'k': 1029, 's1': 97, 's2': 38133500301641710226009228436438654259, 'e1': 448}
+  checks (in M2(O0), polarisation, level): (True, True, True)

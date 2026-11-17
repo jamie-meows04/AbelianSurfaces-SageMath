@@ -1,0 +1,5 @@
+|Aut H0| = 120   predicted vertices per chi: 980 (old script printed a wrong prediction, 490)
+chi =  1: vertices 980, out-degrees {15: 980}, loops 0, asymmetric 0, chi values {1: 980} (313 s)
+chi = -1: vertices 980, out-degrees {15: 980}, loops 0, asymmetric 0, chi values {-1: 980} (392 s)
+
+

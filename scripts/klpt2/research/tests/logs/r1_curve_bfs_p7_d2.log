@@ -1,0 +1,7 @@
+start curve over F_7^4: y^2 = x^5 + (3*z^3 + 6*z^2 + 6*z + 3)*x^4 + (z^2 + 2*z + 2)*x^3 + (2*z^2 + 4*z + 3)*x^2 + (4*z^3 + 5*z^2 + 2*z + 5)*x,  Frobenius polynomial (x - 49)^4
+vertices 40 (model, d >= 3: 980), non-split sextics 0, products 0
+out-degrees {15: 40}  loops 4  asymmetric 6
+degree over F_p of the field of moduli: {2: 8, 4: 28, 1: 4}
+closed under the p-power Frobenius: True
+Frobenius polynomials (20 vertices): {'(x - 49)^4': 10, '(x + 49)^4': 10}
+6 s

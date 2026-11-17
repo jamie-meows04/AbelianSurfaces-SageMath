@@ -1,0 +1,7 @@
+start curve over F_7^6: y^2 = x^5 + (3*z^5 + 5*z^4 + 3*z^3 + z^2 + 2)*x^4 + (3*z^5 + z^4 + 3)*x^3 + (5*z^5 + z^4 + 3*z^3 + z^2 + 6)*x^2 + (3*z^5 + z^3 + 5*z^2 + 2)*x,  Frobenius polynomial (x + 343)^4
+vertices 980 (model, d >= 3: 980), non-split sextics 0, products 0
+out-degrees {15: 980}  loops 0  asymmetric 0
+degree over F_p of the field of moduli: {6: 918, 3: 54, 1: 2, 2: 6}
+closed under the p-power Frobenius: True
+Frobenius polynomials (20 vertices): {'(x + 343)^4': 10, '(x - 343)^4': 10}
+84 s

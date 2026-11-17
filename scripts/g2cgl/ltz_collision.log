@@ -1,0 +1,6 @@
+p = 6143 e = 963 lengths 140 823 (C, B) = (140, 823) chains good+polarised: True True same endpoint (H, t): True first steps differ: True time 8.4s
+p = 6143 e = 953 lengths 136 817 (C, B) = (136, 817) chains good+polarised: True True same endpoint (H, t): True first steps differ: True time 10.1s
+p = 2147483867 e = 2037 lengths 247 1790 (C, B) = (247, 1790) chains good+polarised: True True same endpoint (H, t): True first steps differ: True time 17.8s
+p = 2147483867 e = 2058 lengths 260 1798 (C, B) = (260, 1798) chains good+polarised: True True same endpoint (H, t): True first steps differ: True time 17.7s
+p = 2305843009213693967 e = 3773 lengths 425 3348 (C, B) = (425, 3348) chains good+polarised: True True same endpoint (H, t): True first steps differ: True time 28.8s
+p = 23 e = 551 lengths 97 454 (C, B) = (97, 454) chains good+polarised: True True same endpoint (H, t): True first steps differ: True time 5.0s
