@@ -702,10 +702,15 @@ class KLPT2Unified(SageObject):
         if bound is None:
             bound = 400 * p
         out = []
-        for a, c, sp in self.K2.short_first_columns(H, bound, count):
+        U, Qr = self.K2._reduced_form(H)
+        # s is tested before (a, c) is built: most s are not prime
+        for sp, y in self.K2._short_coordinates(Qr, bound, count):
             assert sp % p == 0
             s = sp // p
-            if a == 0 or c == 0 or not s.is_prime() or s in (2, ell, p):
+            if not s.is_prime() or s in (2, ell, p):
+                continue
+            a, c = self.K2._column(U, y)
+            if a == 0 or c == 0:
                 continue
             if gcd(ZZ(a.reduced_norm()), ZZ(c.reduced_norm())) != 1:
                 continue
@@ -1254,13 +1259,15 @@ class KLPT2Unified(SageObject):
             bound = 3 * min(Qr[m, m] for m in range(8))
             _, _, vecs = pari(Qr).qfminim(bound, per_lattice, 2)
             for y in matrix(ZZ, vecs).columns():
+                # K((a, c)) = y Qr y / 2 = ps: s is tested before (a, c)
+                # is built, since most s are not prime
+                s = ZZ(y * Qr * y / (2 * p))
+                if s % p == 0 or not s.is_prime() or s in (2, self.ell):
+                    continue
                 x = B * (U * y)
                 a = self.K2.from_coordinates(x[:4])
                 c = self.K2.from_coordinates(x[4:])
                 if a == 0 or c == 0:
-                    continue
-                s = ZZ(KLPT2.top_left(a, c, H) / p)
-                if s % p == 0 or not s.is_prime() or s in (2, self.ell):
                     continue
                 if gcd(ZZ(a.reduced_norm()), ZZ(c.reduced_norm())) != 1:
                     continue
@@ -1615,8 +1622,14 @@ class KLPT2Unified(SageObject):
         l1, l2 = [ZZ(a1 * g) // p for g in (G1, G2)]
         m2 = Fp((N - a1 * a1) // p ** 2)
         A_, B_, C_ = Fp(G1 * G1), Fp(G1 * G2), Fp(G2 * G2)
+        # The candidates for a given s are always the same, so an s which
+        # failed once is skipped (the random draws stay the same).
+        failed = set()
         for _ in range(tries):
             s = ZZ(randint(-3, 3))
+            if s in failed:
+                continue
+            failed.add(s)
             # C r² + 2(B s + l2) r + (A s² + 2 l1 s − m2) = 0 mod p
             qa, qb, qc = C_, 2 * (B_ * s + l2), A_ * s * s + 2 * l1 * s - m2
             if qa == 0:

@@ -1,0 +1,25 @@
+p = 1019, n = 6, base = I2, B = 5 bits per coordinate, q = 27 bits, M = 216 multiplications, N = 8, tau = 2
+sign 0.0s, verify 0.0s, valid: True, other message: False
+wrong witness (one coordinate off by 1): False
+size: 4.5 KiB with a seed tree (this tau); per 128-bit security tau = 43: 97 KiB
+p = 1019, n = 6, base = random, B = 36 bits per coordinate, q = 88 bits, M = 712 multiplications, N = 8, tau = 2
+sign 0.0s, verify 0.0s, valid: True, other message: False
+wrong witness (one coordinate off by 1): False
+size: 46.2 KiB with a seed tree (this tau); per 128-bit security tau = 43: 992 KiB
+p = 2147483647, n = 27, base = I2, B = 9 bits per coordinate, q = 44 bits, M = 280 multiplications, N = 16, tau = 1
+sign 0.0s, verify 0.0s, valid: True, other message: False
+wrong witness (one coordinate off by 1): False
+size: 4.7 KiB with a seed tree (this tau); per 128-bit security tau = 32: 150 KiB
+p = 2147483647, n = 27, base = random, B = 317 bits per coordinate, q = 660 bits, M = 5208 multiplications, N = 16, tau = 1
+sign 0.8s, verify 0.5s, valid: True, other message: False
+wrong witness (one coordinate off by 1): False
+size: 1259.1 KiB with a seed tree (this tau); per 128-bit security tau = 32: 40291 KiB
+p = 2305843009213693951, n = 57, base = I2, B = 16 bits per coordinate, q = 73 bits, M = 392 multiplications, N = 16, tau = 1
+sign 0.0s, verify 0.0s, valid: True, other message: False
+wrong witness (one coordinate off by 1): False
+size: 10.7 KiB with a seed tree (this tau); per 128-bit security tau = 32: 341 KiB
+p = 170141183460469231731687303715884105727, n = 123, base = I2, B = 33 bits per coordinate, q = 140 bits, M = 664 multiplications, N = 16, tau = 1
+sign 0.0s, verify 0.0s, valid: True, other message: False
+wrong witness (one coordinate off by 1): False
+size: 34.2 KiB with a seed tree (this tau); per 128-bit security tau = 32: 1095 KiB
+FINISHED

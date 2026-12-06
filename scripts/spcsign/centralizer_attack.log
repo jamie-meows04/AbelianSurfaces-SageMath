@@ -1,0 +1,8 @@
+p = 2305843009213693951 (61 bits), n = 57
+trial 0: kernel rank 8; key from one tag: True (0.88s); from a pushed-forward form: True
+trial 1: kernel rank 8; key from one tag: True (1.18s); from a pushed-forward form: True
+trial 2: kernel rank 8; key from one tag: True (1.00s); from a pushed-forward form: True
+p = 170141183460469231731687303715884105727 (127 bits), n = 123
+trial 0: kernel rank 8; key from one tag: True (50.31s); from a pushed-forward form: True
+trial 1: kernel rank 8; key from one tag: True (46.80s); from a pushed-forward form: True
+trial 2: kernel rank 8; key from one tag: True (44.19s); from a pushed-forward form: True

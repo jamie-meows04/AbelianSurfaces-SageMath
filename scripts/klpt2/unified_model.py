@@ -346,6 +346,10 @@ class UnifiedModel(SageObject):
             sage: M.norm(1 + 2 * M.ω)
             5
         """
+        if z.parent() is self.F2:
+            # GF(q) = GF(p)[ω]/(ω^2 + 1): N(x + yω) = x^2 + y^2
+            x, y = z.polynomial().padded_list(2)
+            return self.F2(x * x + y * y)
         return z ** (self.p + 1)
 
     @staticmethod

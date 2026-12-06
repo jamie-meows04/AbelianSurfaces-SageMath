@@ -103,6 +103,7 @@ from sage.misc.functional import log
 from sage.misc.prandom import randint, shuffle
 from sage.misc.verbose import verbose
 from sage.modules.free_module_element import vector
+from sage.modules.vector_integer_dense import Vector_integer_dense
 from sage.modules.vector_rational_dense import Vector_rational_dense
 from sage.rings.finite_rings.finite_field_constructor import GF
 from sage.rings.integer import Integer
@@ -569,14 +570,25 @@ class KLPT2(SageObject):
         nI = ZZ(I.norm())
         basis = I.reduced_basis()
         bad = 2 * self.ell * self.p
+        # 2 n(sum v_m b_m) = sum T_mn v_m v_n with T_mn = tr(b_m conj(b_n)),
+        # an integer as I is integral, so the norms need no quaternion
+        # arithmetic; δ is built only when it is kept.
+        T = [[int((b * c.conjugate()).reduced_trace()) for c in basis]
+             for b in basis]
+        (t00, t01, t02, t03), (_, t11, t12, t13), (_, _, t22, t23), \
+            (_, _, _, t33) = T
+        nI2 = 2 * int(nI)
         found = {}
         for v in product(range(-3, 4), repeat=4):
             if next((x for x in v if x), 0) <= 0:
                 continue        # skip 0 and one of each pair ±v
-            δ = _combination(v, basis, self.Hp(0))
-            k, q = ZZ(δ.reduced_norm() / nI).val_unit(self.ell)
+            v0, v1, v2, v3 = v
+            n2 = (v0 * (t00 * v0 + 2 * (t01 * v1 + t02 * v2 + t03 * v3))
+                  + v1 * (t11 * v1 + 2 * (t12 * v2 + t13 * v3))
+                  + v2 * (t22 * v2 + 2 * t23 * v3) + t33 * v3 * v3)
+            k, q = ZZ(n2 // nI2).val_unit(self.ell)
             if (k, q) not in found and bad % q and q.is_pseudoprime():
-                found[k, q] = δ
+                found[k, q] = _combination(v, basis, self.Hp(0))
         return sorted(((δ, k, q) for (k, q), δ in found.items()),
                       key=lambda x: (x[2], x[1]))
 
@@ -1047,19 +1059,91 @@ class KLPT2(SageObject):
             sage: [(s, KLPT2.top_left(a, c, λ)) for a, c, s in cols][:3]
             [(1, 1), (1, 1), (1, 1)]
         """
+        U, Qr = self._reduced_form(λ)
+        return list(self._short_vectors(U, Qr, bound, count))
+
+    def _reduced_form(self, λ: Mat
+                      ) -> tuple[Matrix_integer_dense, Matrix_integer_dense]:
+        r"""
+        Return `(U, Q_r)` with `Q_r = U^T Q U` the LLL reduction of the form
+        `Q` of :meth:`_gram_matrix`.
+
+        Used by :meth:`short_first_columns`, :meth:`_first_column_candidates`.
+
+        EXAMPLES::
+
+            sage: iko = IKO(6143)
+            sage: K = KLPT2(iko)
+            sage: U, Qr = K._reduced_form(iko.I2)
+            sage: Qr == U.transpose() * K._gram_matrix(iko.I2) * U
+            True
+        """
         Q = self._gram_matrix(λ)
         U = Q.LLL_gram()
-        Qr = U.transpose() * Q * U
+        return U, U.transpose() * Q * U
+
+    def _short_vectors(self, U: Matrix_integer_dense,
+                       Qr: Matrix_integer_dense, bound: Integer,
+                       count: int) -> Iterator[tuple]:
+        r"""
+        Iterate over the vectors `(a, c, s')` of :meth:`short_first_columns`
+        for the reduced form `(U, Q_r)` of :meth:`_reduced_form`, by
+        increasing `s'`.
+
+        The elements `a, c` are only built when they are reached.
+
+        Used by :meth:`short_first_columns`, :meth:`_first_column_candidates`.
+
+        EXAMPLES::
+
+            sage: iko = IKO(6143)
+            sage: K = KLPT2(iko)
+            sage: U, Qr = K._reduced_form(iko.I2)
+            sage: [s for a, c, s in K._short_vectors(U, Qr, 1, 100)]
+            [1, 1, 1, 1]
+        """
+        for value, y in self._short_coordinates(Qr, bound, count):
+            yield self._column(U, y) + (value,)
+
+    @staticmethod
+    def _short_coordinates(Qr: Matrix_integer_dense, bound: Integer,
+                           count: int) -> list[tuple]:
+        r"""
+        Return the pairs `(s', y)` with `y^T Q_r y = 2s' \le 2` ``bound``, up
+        to sign, sorted by `s'` (at most ``count`` of them).
+
+        Used by :meth:`_short_vectors`, :meth:`KLPT2Unified.first_columns`.
+
+        EXAMPLES::
+
+            sage: K = KLPT2(IKO(6143))
+            sage: U, Qr = K._reduced_form(K.iko.I2)
+            sage: [s for s, y in KLPT2._short_coordinates(Qr, 1, 100)]
+            [1, 1, 1, 1]
+        """
         # flag 2: the robust variant, needed for the large entries of Qr
         _, _, vecs = pari(Qr).qfminim(2 * bound, count, 2)
-        out = []
-        for y in matrix(ZZ, vecs).columns():
-            x = U * y
-            a = self.from_coordinates(x[:4])
-            c = self.from_coordinates(x[4:])
-            out.append((a, c, ZZ(y * Qr * y) // 2))
-        out.sort(key=lambda t: t[2])
-        return out
+        ys = [(ZZ(y * Qr * y) // 2, y) for y in matrix(ZZ, vecs).columns()]
+        ys.sort(key=lambda t: t[0])
+        return ys
+
+    def _column(self, U: Matrix_integer_dense, y: Vector_integer_dense
+                ) -> tuple[Quaternion, Quaternion]:
+        r"""
+        Return the first column `(a, c)` with coordinates `Uy`.
+
+        Used by :meth:`_short_vectors`, :meth:`KLPT2Unified.first_columns`.
+
+        EXAMPLES::
+
+            sage: K = KLPT2(IKO(6143))
+            sage: U, Qr = K._reduced_form(K.iko.I2)
+            sage: a, c = K._column(U, U.inverse() * vector([1] + [0] * 7))
+            sage: a, c
+            (1, 0)
+        """
+        x = U * y
+        return self.from_coordinates(x[:4]), self.from_coordinates(x[4:])
 
     def _first_column_candidates(self, λ: Mat
                                  ) -> Iterator[tuple]:
@@ -1070,7 +1154,9 @@ class KLPT2(SageObject):
         First come the vectors of :meth:`short_first_columns` for bounds `2,
         4, 8, \ldots, 2R` with `R =` :meth:`s_bound`; increasing the bound
         gradually matters for skewed forms (e.g., for `λ` close to the
-        identity), which have too many short vectors to list at once. Then
+        identity), which have too many short vectors to list at once. The
+        bounds below the minimum of `K`, which give no vectors, are skipped,
+        and the LLL reduction of the form is computed only once. Then
         come the combinations with coefficients in `\{-1, 0, 1\}` of an
         LLL-reduced basis; they help for forms such as `λ = \begin{pmatrix} s
         & s - 1 - \zeta \\ s - 1 - \bar\zeta & s \end{pmatrix}`, whose
@@ -1087,13 +1173,17 @@ class KLPT2(SageObject):
             [1, 1, 1, 1, 2, 2]
         """
         R = self.s_bound(self.determinant(λ))
+        U, Qr = self._reduced_form(λ)
+        # The bounds below the minimum of K give no vectors: start one step
+        # below the power of 2 above it (PARI returns the minimum of Qr = 2K
+        # as a real number, hence the extra step).
+        minimum = _RR(pari(Qr).qfminim(None, 0, 2)[1]) / 2
         bound = ZZ(2)
+        if minimum > 2:
+            bound = max(bound, ZZ(2) ** (ZZ(minimum.log2().floor()) - 1))
         while bound <= 2 * R:
-            yield from self.short_first_columns(λ, bound, 5000)
+            yield from self._short_vectors(U, Qr, bound, 5000)
             bound *= 2
-        Q = self._gram_matrix(λ)
-        U = Q.LLL_gram()
-        Qr = U.transpose() * Q * U
         combos = []
         for y in product((-1, 0, 1), repeat=8):
             if next((x for x in y if x), 0) <= 0:

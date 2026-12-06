@@ -7,4 +7,4 @@ name = "g2-isogeny-scripts"
 version = "0.1"
 
 [tool.setuptools.packages.find]
-include = ["abelian_surface*", "klpt2*", "g2cgl*", "g2sqisign*"]
+include = ["abelian_surface*", "klpt2*", "g2cgl*", "g2sqisign*", "spcsign*"]

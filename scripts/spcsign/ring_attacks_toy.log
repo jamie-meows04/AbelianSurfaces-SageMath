@@ -1,0 +1,18 @@
+p = 499, n = 5, base diagonal 2, 3
+key 0: 96 connections (ball 9104), 48 distinct tag(s); secret's tag among them True; 0.7s
+key 1: 32 connections (ball 9264), 16 distinct tag(s); secret's tag among them True; 0.6s
+key 2: 32 connections (ball 9216), 16 distinct tag(s); secret's tag among them True; 0.7s
+key 3: 96 connections (ball 9136), 48 distinct tag(s); secret's tag among them True; 0.6s
+key 4: 96 connections (ball 8480), 48 distinct tag(s); secret's tag among them True; 0.7s
+p = 1019, n = 6, base diagonal 2, 3
+key 0: 192 connections (ball 34424), 96 distinct tag(s); secret's tag among them True; 1.4s
+key 1: 32 connections (ball 33792), 16 distinct tag(s); secret's tag among them True; 1.1s
+key 2: 96 connections (ball 34528), 48 distinct tag(s); secret's tag among them True; 1.2s
+key 3: 32 connections (ball 34352), 16 distinct tag(s); secret's tag among them True; 1.0s
+key 4: 96 connections (ball 32664), 48 distinct tag(s); secret's tag among them True; 1.1s
+p = 2039, n = 7, base diagonal 2, 3
+key 0: 32 connections (ball 134800), 16 distinct tag(s); secret's tag among them True; 2.3s
+key 1: 32 connections (ball 134760), 16 distinct tag(s); secret's tag among them True; 2.2s
+key 2: 96 connections (ball 135496), 48 distinct tag(s); secret's tag among them True; 2.3s
+key 3: 96 connections (ball 135376), 48 distinct tag(s); secret's tag among them True; 2.4s
+key 4: 32 connections (ball 135680), 16 distinct tag(s); secret's tag among them True; 2.3s

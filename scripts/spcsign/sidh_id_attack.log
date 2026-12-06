@@ -1,0 +1,7 @@
+p = 2305843009213693951 (61 bits), n = 57, N = 3^37 (59 bits)
+trial 0: secret recovered after 1 challenge-0 openings (is_connection: True or True), 0.19s
+trial 1: secret recovered after 1 challenge-0 openings (is_connection: True or True), 0.19s
+trial 2: secret recovered after 1 challenge-0 openings (is_connection: True or True), 0.22s
+p = 170141183460469231731687303715884105727 (127 bits), n = 123, N = 3^78 (124 bits)
+trial 0: secret recovered after 1 challenge-0 openings (is_connection: True or True), 1.12s
+trial 1: secret recovered after 1 challenge-0 openings (is_connection: True or True), 1.11s

@@ -151,12 +151,14 @@ from sage.structure.element import get_coercion_model
 
 try:
     from .abelian_surface_hom import (
-        AbelianSurfaceHom, AbelianSurfaceIsogeny22, AbelianSurfaceIsomorphism,
+        AbelianSurfaceHom, AbelianSurfaceHom_composite,
+        AbelianSurfaceIsogeny22, AbelianSurfaceIsomorphism,
         AntiIsometryIsogeny, GluingIsogeny, ProductIsogeny22, RichelotIsogeny,
         SplittingIsogeny)
 except ImportError:
     from abelian_surface.abelian_surface_hom import (
-        AbelianSurfaceHom, AbelianSurfaceIsogeny22, AbelianSurfaceIsomorphism,
+        AbelianSurfaceHom, AbelianSurfaceHom_composite,
+        AbelianSurfaceIsogeny22, AbelianSurfaceIsomorphism,
         AntiIsometryIsogeny, GluingIsogeny, ProductIsogeny22, RichelotIsogeny,
         SplittingIsogeny)
 
@@ -291,6 +293,7 @@ def _sqrts(a: FieldElt) -> tuple[FieldElt, ...]:
 
     EXAMPLES::
 
+        sage: from abelian_surface.abelian_surface import _sqrts
         sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
         sage: _sqrts(F(4))
         (2, 6141)
@@ -736,7 +739,10 @@ class AbelianSurface:
         # have order 4 at the leaves: the kernel is K = 2H, and the
         # 4-torsion points H save the square roots of the change to a
         # type-1 model. The image of the last H is the last kernel.
+        # The steps are composed once at the end: composing them one by one
+        # would rebuild (and check) the list of factors at every step.
         split = AbelianSurface._optimal_strategy(n - 1)
+        steps = []
         stack = []
         H, k = tuple(gens), n - 1
         for m in range(n - 1):
@@ -745,15 +751,16 @@ class AbelianSurface:
                 stack.append((H, s))
                 H, k = tuple(2 ** s * G for G in H), k - s
             ψ = step(domain, tuple(2 * G for G in H), H)
-            φ = ψ if not m else ψ * φ
+            steps.append(ψ)
             stack = [(tuple(ψ(G) for G in P), j) for P, j in stack]
             domain = ψ.codomain()
             if stack:
                 H, k = stack.pop()
             else:
                 H = tuple(ψ(G) for G in H)
-        ψ = step(domain, H)
-        φ = ψ if n == 1 else ψ * φ
+        steps.append(step(domain, H))
+        φ = (steps[0] if n == 1
+             else AbelianSurfaceHom_composite.from_factors(steps))
         φ._kernel_gens = tuple(kernel_gens)
         return φ
 
@@ -1708,10 +1715,16 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
         # Fix an ordering of the points at infinity. Sage's split-model
         # arithmetic (``cantor_reduction``) needs ±α anyway, so they are
         # computed once here and every later test of whether a value is α+
-        # or α- compares with them, instead of testing v < -v.
-        self._curve._alphas = tuple(
-            sorted(self._curve.roots_at_infinity())
-        )
+        # or α- compares with them, instead of testing v < -v. For h = 0
+        # these are the square roots of the x^6 coefficient of f, and
+        # :func:`_sqrts` avoids the Tonelli--Shanks square root of Sage's
+        # ``roots_at_infinity``, which is slow when 2^k | p + 1 is large.
+        f, h = self._curve.hyperelliptic_polynomials()
+        if h:
+            self._curve._alphas = tuple(
+                sorted(self._curve.roots_at_infinity()))
+        else:
+            self._curve._alphas = _sqrts(f[6])
 
         F = self._curve.base_ring()
         super().__init__(self._curve, category=Jacobians(F))
@@ -2545,12 +2558,24 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
             Δ = δ = F(1)
             m1 = (F(1), -α, F(0), F(1))  # Möbius transformation coefficients
 
-        def pullback(m, p, n):
+        def pullback_table(m):
+            # the products num^k den^(n-k) for n = 2, 3, computed once for
+            # each Möbius transformation, so that a pullback only needs
+            # scalar multiplications
             a_, b_, c_, d_ = m
             num, den = d_ * x - b_, a_ - c_ * x
-            return sum(p[k] * num ** k * den ** (n - k) for k in range(n + 1))
+            nums, dens = [x.parent().one()], [x.parent().one()]
+            for _ in range(3):
+                nums.append(nums[-1] * num)
+                dens.append(dens[-1] * den)
+            return {n: [nums[k] * dens[n - k] for k in range(n + 1)]
+                    for n in (2, 3)}
 
-        h2, h3 = [pullback(m1, g, 2) for g in (g2, g3)]
+        def pullback(T, p, n):
+            return sum(p[k] * T[n][k] for k in range(n + 1))
+
+        T1 = pullback_table(m1)
+        h2, h3 = [pullback(T1, g, 2) for g in (g2, g3)]
         η2, η3 = 1 / h2[2], 1 / h3[2]
         β, ββ = h2[0] * η2, -h2[1] * η2  # β1β2, β1+β2
         γ, γγ = h3[0] * η3, -h3[1] * η3  # γ1γ2, γ1+γ2
@@ -2559,9 +2584,9 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
         sqrtβ = None
         if _4_torsion_point:
             Tu, Tv = _4_torsion_point
-            u = pullback(m1, Tu, 2).monic()
+            u = pullback(T1, Tu, 2).monic()
             # Since u is 4-torsion and codomain is ramified, deg(u)=2
-            v = (pullback(m1, Tv, 3) * δ ** 3) % u
+            v = (pullback(T1, Tv, 3) * δ ** 3) % u
             a0, a1, b0, b1 = u[0], u[1], v[0], v[1]
             num = ((a0 * b1 - a1 * b0) * β * b0
                    + cg * a0 ** 2 * (a0 - β) ** 2)
@@ -2589,6 +2614,7 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
         )
 
         m, ε = (a * m1[0], a * m1[1], m1[2], m1[3]), (δ * sqrtβ) ** 3
+        T = pullback_table(m)
 
         def φ(P: JacobianPoint):
             Pu, Pv = P.uv()
@@ -2628,8 +2654,8 @@ class HyperellipticJacobian_g2_generic(AbelianSurface,
                     return codomain(Q, R)
 
             # d == 2, i.e., support on 2 affine points
-            u = pullback(m, Pu, 2).monic()
-            v = (pullback(m, Pv, 3) * ε) % u
+            u = pullback(T, Pu, 2).monic()
+            v = (pullback(T, Pv, 3) * ε) % u
             # if u.degree() == 1:
             #     # P is supported on two points, but one is mapped to ∞ in the
             #     # codomain curve

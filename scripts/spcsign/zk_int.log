@@ -1,0 +1,21 @@
+p = 2305843009213693951 (61 bits), n = 57, B = 15, N = 256, tau = 16, ℓ 192 bits
+sign 0.1s (1 attempt(s)), verify 0.1s; valid True; other message False
+wrong witness (one coordinate off by 1): False
+witness correct only mod a fixed 192-bit prime: False
+signature with one correction changed: False
+attempts over 10 signatures (aborts): [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+size with seed tree: N=2^8: 5.31 KiB, N=2^12: 4.44 KiB, N=2^16: 3.80 KiB
+p = 170141183460469231731687303715884105727 (127 bits), n = 123, B = 32, N = 256, tau = 16, ℓ 192 bits
+sign 0.2s (2 attempt(s)), verify 0.1s; valid True; other message False
+wrong witness (one coordinate off by 1): False
+witness correct only mod a fixed 192-bit prime: False
+signature with one correction changed: False
+attempts over 10 signatures (aborts): [1, 1, 1, 1, 1, 1, 1, 2, 1, 1]
+size with seed tree: N=2^8: 5.84 KiB, N=2^12: 4.80 KiB, N=2^16: 4.07 KiB
+p = 57896044618658097711785492504343953926634992332820282019728792003956564820063 (256 bits), n = 252, B = 64, N = 256, tau = 16, ℓ 192 bits
+sign 0.1s (1 attempt(s)), verify 0.1s; valid True; other message False
+wrong witness (one coordinate off by 1): False
+witness correct only mod a fixed 192-bit prime: False
+signature with one correction changed: False
+attempts over 10 signatures (aborts): [1, 1, 1, 1, 1, 1, 1, 1, 2, 1]
+size with seed tree: N=2^8: 6.84 KiB, N=2^12: 5.49 KiB, N=2^16: 4.57 KiB

@@ -1,0 +1,24 @@
+p = 2305843009213693951 (61 bits), n = 57, ring size 4, q 33 bits; witness bits [43, 41, 44, 44, 44, 43, 43, 43, 41, 44, 42, 44, 45, 39, 43, 39, 0, 1, 0, 0, 65, 60, 66, 66, 67, 66]; bounds [51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 1, 1, 1, 1, 87, 87, 87, 87, 87, 87]
+sign 0.3s (1 attempt(s)), verify 0.1s; valid True; other message False
+same signer, reordered ring: valid True, same tag True; -φ same tag True; tags of the 4 keys distinct: True
+signature presented with another key's tag: False
+non-member key claiming slot 0: False
+size without the 198-bit tag: N=2^8: 8.49 KiB, N=2^12: 6.68 KiB, N=2^16: 5.47 KiB
+p = 2305843009213693951 (61 bits), n = 57, ring size 16, q 33 bits; witness bits [43, 41, 44, 44, 44, 43, 43, 43, 41, 44, 42, 44, 45, 39, 43, 39, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 60, 66, 66, 67, 66]; bounds [51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 51, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 87, 87, 87, 87, 87, 87]
+sign 1.1s (1 attempt(s)), verify 0.1s; valid True; other message False
+same signer, reordered ring: valid True, same tag True; -φ same tag True; tags of the 16 keys distinct: True
+signature presented with another key's tag: False
+non-member key claiming slot 0: False
+size without the 198-bit tag: N=2^8: 9.01 KiB, N=2^12: 7.10 KiB, N=2^16: 5.82 KiB
+p = 170141183460469231731687303715884105727 (127 bits), n = 123, ring size 4, q 33 bits; witness bits [90, 92, 92, 86, 94, 93, 94, 93, 92, 93, 92, 95, 93, 91, 92, 93, 0, 1, 0, 0, 166, 162, 163, 166, 162, 165]; bounds [101, 101, 101, 101, 101, 101, 101, 101, 101, 101, 101, 101, 101, 101, 101, 101, 1, 1, 1, 1, 187, 187, 187, 187, 187, 187]
+sign 0.7s (1 attempt(s)), verify 0.1s; valid True; other message False
+same signer, reordered ring: valid True, same tag True; -φ same tag True; tags of the 4 keys distinct: True
+signature presented with another key's tag: False
+non-member key claiming slot 0: False
+size without the 198-bit tag: N=2^8: 11.23 KiB, N=2^12: 8.56 KiB, N=2^16: 6.84 KiB
+p = 57896044618658097711785492504343953926634992332820282019728792003956564820063 (256 bits), n = 252, ring size 4, q 33 bits; witness bits [187, 190, 189, 190, 189, 189, 189, 189, 189, 190, 188, 189, 190, 190, 189, 190, 0, 1, 0, 0, 359, 355, 357, 356, 358, 358]; bounds [197, 197, 197, 197, 197, 197, 197, 197, 197, 197, 197, 197, 197, 197, 197, 197, 1, 1, 1, 1, 379, 379, 379, 379, 379, 379]
+sign 3.9s (1 attempt(s)), verify 0.1s; valid True; other message False
+same signer, reordered ring: valid True, same tag True; -φ same tag True; tags of the 4 keys distinct: True
+signature presented with another key's tag: False
+non-member key claiming slot 0: False
+size without the 198-bit tag: N=2^8: 16.48 KiB, N=2^12: 12.17 KiB, N=2^16: 9.47 KiB

@@ -7,6 +7,7 @@ Sage code for genus-2 isogeny cryptography (formerly `isogeny22/`).
 | `abelian_surface/` | `abelian_surface.py` (surfaces, Jacobians, products, (2,2)-isogenies), `abelian_surface_hom.py` (morphism classes), `third_party/richelot_aux.py` (used by the tests), `notes/` |
 | `klpt2/` | `iko.py` (class `IKO`: the IKO correspondence, matrices ↔ (2,2)-chains), `cdklpt.py` (class `KLPT2`: the KLPT² algorithm of CDKLPT25); the unified α_p-level matrix model for all supersingular surfaces `unified_model.py` (class `UnifiedModel`: levels of any degree d, incl. LTZ (d = 2) and R₁ (d ≥ 3), and full levels) and its KLPT² `klpt2_unified.py` (class `KLPT2Unified`; replaced `ltz.py`, `klpt2_ltz.py`, `klpt2_ltz_opt.py` on 2026-11-15), `start_vertex.py`, `shape.py`; `notes/` (`klpt2_bugs.md`, `matrix_model_klpt2.md`); `research/` (`notes/r1_components.md`, `notes/unified_klpt2.md`; `tests/`) |
 | `g2sqisign/` | `sqisign2_no_response.py`, `sqisign2_toy.py`; `research/` (near and short-connection experiments) |
+| `spcsign/` | SPC-Sign (short polarised connections): `spc.py` (class `SPC`: instances, key generation, exhaustive search), attacks `enum_attack.py`, `sidh_id_attack.py`, `gps_leak.py`, and signature toys `zk_toy.py` (MPC-in-the-head), `zk_vole.py` (VOLE, radix digits), `zk_int.py` (VOLE-in-the-head over Z), with `.log` runs. |
 | `g2cgl/` | `cgl2_hash.py` (G2CGL, CDS), `cgl2_attacks.py` (Flynn–Ti, KLPT² collision, Ohashi–Onuki); `ltz_bfs.py`, `ltz_collision.py` (LTZ graph search and the matrix-level collision with `KLPT2Unified`, any level degree; runs in `ltz_collision.log`, `ltz_collision_compare.log`) |
 | `tests/` | `test_*.py`, `run_all.py`; `klpt2_ltz/` (checks of `KLPT2Unified` on the LTZ graph incl. `t_shape.py`, `logs/`) |
 | `notes/` | `code_conventions.md` |
@@ -20,7 +21,7 @@ Sage's Python, from `scripts/`:
 python -m pip install -e .
 ```
 
-After that, `abelian_surface`, `klpt2`, `g2cgl` and `g2sqisign` import from
+After that, `abelian_surface`, `klpt2`, `g2cgl`, `g2sqisign` and `spcsign` import from
 any directory, and edits take effect without reinstalling.
 
 ## Imports
@@ -50,3 +51,4 @@ Usage and arguments are in each file's docstring.
 - `klpt2/research/tests/`: `t_r1_connect.py`, `t_r1_bfs.py`, `r1_curve_bfs.py`, `t_unified_connect.py`, `t_d1_bfs.py`
 - `g2cgl/`: `ltz_bfs.py`, `ltz_collision.py`
 - `g2sqisign/research/`: `near/*.py`, `short_connections/*.py`
+- `spcsign/`: `enum_attack.py`, `sidh_id_attack.py`, `gps_leak.py`, `zk_toy.py`, `zk_vole.py`, `zk_int.py`

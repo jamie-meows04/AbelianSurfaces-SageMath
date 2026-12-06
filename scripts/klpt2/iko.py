@@ -1,5 +1,5 @@
 r"""
-The Ibukiyama--Katsura--Oort correspondence for `\mathcal{A}_0 = \mathcal{E}_0^2`
+Ibukiyama--Katsura--Oort correspondence for `\mathcal{A}_0 = \mathcal{E}_0^2`
 
 This module implements :class:`IKO`: under the Ibukiyama--Katsura--Oort
 correspondence, principal polarisations on `\mathcal{A}_0 = \mathcal{E}_0
@@ -75,7 +75,8 @@ from sage.rings.finite_rings.integer_mod_ring import Zmod
 from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.rings.polynomial.polynomial_element import Polynomial
-from sage.rings.polynomial.polynomial_ring import PolynomialRing_generic, polygen
+from sage.rings.polynomial.polynomial_ring import (
+    PolynomialRing_generic, polygen)
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational import Rational
 from sage.rings.rational_field import QQ
@@ -171,13 +172,22 @@ def _two_squares(n: Integer, bound: int = 2 ** 12
         return None
     if n == 0:
         return (ZZ(0), ZZ(0))
+    # An odd part which is 3 modulo 4 has a prime factor 3 modulo 4 to an
+    # odd power. This rejects half of all n before any trial division.
+    if (n >> n.valuation(2)) % 4 == 3:
+        return None
+    F = n.factor(limit=bound)
+    # Check every factor before running Cornacchia on any of them: most n
+    # are rejected, and then the square roots of -1 would be wasted. A
+    # prime 3 modulo 4 to an odd power, or such a cofactor above the bound
+    # (prime or not), rules n out; the costly primality test comes last.
+    if any(q % 4 == 3 and e % 2 for q, e in F):
+        return None
+    if any(q > bound and not q.is_pseudoprime() for q, _ in F):
+        return None
     x, y = ZZ(1), ZZ(0)
-    for q, e in n.factor(limit=bound):
-        if q > bound and not q.is_pseudoprime():
-            return None
+    for q, e in F:
         if q % 4 == 3:
-            if e % 2:
-                return None
             x, y = x * q ** (e // 2), y * q ** (e // 2)
             continue
         qx, qy = _cornacchia_prime(q)
