@@ -1,0 +1,18 @@
+$ python spcsign/hkz_bench.py 2305843009213693951 5
+p = 61 bits, n = 57, 5 keys
+key 0: Gram entries 1191 bits; LLL 62.5 ms, HKZ extra 59.6 ms; witness max bits LLL 14 / HKZ 14; public bound bits LLL 15 / HKZ 15; b1 bits 31 / 31
+key 1: Gram entries 1253 bits; LLL 62.4 ms, HKZ extra 11.6 ms; witness max bits LLL 14 / HKZ 14; public bound bits LLL 16 / HKZ 15; b1 bits 31 / 31
+key 2: Gram entries 1359 bits; LLL 69.7 ms, HKZ extra 10.6 ms; witness max bits LLL 14 / HKZ 14; public bound bits LLL 15 / HKZ 15; b1 bits 31 / 31
+key 3: Gram entries 1020 bits; LLL 47.8 ms, HKZ extra 9.1 ms; witness max bits LLL 14 / HKZ 14; public bound bits LLL 15 / HKZ 15; b1 bits 31 / 31
+key 4: Gram entries 1010 bits; LLL 48.7 ms, HKZ extra 10.6 ms; witness max bits LLL 14 / HKZ 14; public bound bits LLL 15 / HKZ 15; b1 bits 31 / 31
+mean: LLL 58.2 ms, HKZ extra 20.3 ms
+[exit 0]
+$ python spcsign/hkz_bench.py 170141183460469231731687303715884105727 5
+p = 127 bits, n = 123, 5 keys
+key 0: Gram entries 5277 bits; LLL 329.3 ms, HKZ extra 30.7 ms; witness max bits LLL 31 / HKZ 31; public bound bits LLL 32 / HKZ 32; b1 bits 63 / 63
+key 1: Gram entries 5153 bits; LLL 326.2 ms, HKZ extra 9.5 ms; witness max bits LLL 30 / HKZ 30; public bound bits LLL 32 / HKZ 32; b1 bits 64 / 64
+key 2: Gram entries 4775 bits; LLL 273.2 ms, HKZ extra 7.9 ms; witness max bits LLL 31 / HKZ 31; public bound bits LLL 32 / HKZ 32; b1 bits 64 / 64
+key 3: Gram entries 5029 bits; LLL 309.0 ms, HKZ extra 12.3 ms; witness max bits LLL 31 / HKZ 31; public bound bits LLL 32 / HKZ 32; b1 bits 64 / 64
+key 4: Gram entries 5514 bits; LLL 338.7 ms, HKZ extra 11.0 ms; witness max bits LLL 31 / HKZ 30; public bound bits LLL 32 / HKZ 32; b1 bits 65 / 64
+mean: LLL 315.3 ms, HKZ extra 14.3 ms
+[exit 0]
