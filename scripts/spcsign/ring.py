@@ -38,12 +38,23 @@ Usage::
 
     python spcsign/ring.py p [r] [qbits]
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import hashlib
 import sys
 import time
 from sage.all import ZZ, matrix, next_prime, randint, set_random_seed, vector
 from klpt2.iko import IKO
-from spcsign.spc import SPC
+from spcsign.spc_sign import SPC
 from spcsign.zk_int import H, expand_ints, λ_BITS, ELL_BITS, κ
 from spcsign.centralizer_attack import basis16
 

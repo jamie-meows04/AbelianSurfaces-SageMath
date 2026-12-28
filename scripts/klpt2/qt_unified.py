@@ -57,7 +57,8 @@ REFERENCES:
 
 - [IKV2026]_ R. Invernizzi, J. Komada Eriksen and F. Vercauteren,
   *qt-KLPT*`^2`*: Shorter isogeny chains in dimension two from
-  Qlapoti-type norm equations*, 2026.
+  Qlapoti-type norm equations*, 2026. Reference implementation:
+  https://github.com/KULeuven-COSIC/qt-KLPT2 (MIT licence).
 
 AUTHORS:
 

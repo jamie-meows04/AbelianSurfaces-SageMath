@@ -1,0 +1,210 @@
+--- p = 1019, ℓ = 2, k = 6 (setup 0.2s)
+PASS  p=1019 ℓ=2: number of kernels  35
+PASS  p=1019 ℓ=2: reduced degree ℓ  
+PASS  p=1019 ℓ=2: principal neighbours of I2  15
+PASS  p=1019 ℓ=2: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=6
+PASS  p=1019 ℓ=2: φ* μ φ = ℓ^k μ0  
+PASS  p=1019 ℓ=2: φ primitive (no backtracking)  
+PASS  p=1019 ℓ=2: ℓφ rejected at the default bound  
+PASS  p=1019 ℓ=2: integer witness  
+PASS  p=1019 ℓ=2: witness bound  |w| 3 bits, public bound 3 bits, B = 4
+--- p = 1019, ℓ = 3, k = 4 (setup 1.4s)
+PASS  p=1019 ℓ=3: number of kernels  130
+PASS  p=1019 ℓ=3: reduced degree ℓ  
+PASS  p=1019 ℓ=3: principal neighbours of I2  40
+PASS  p=1019 ℓ=3: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=4
+PASS  p=1019 ℓ=3: φ* μ φ = ℓ^k μ0  
+PASS  p=1019 ℓ=3: φ primitive (no backtracking)  
+PASS  p=1019 ℓ=3: ℓφ rejected at the default bound  
+PASS  p=1019 ℓ=3: integer witness  
+PASS  p=1019 ℓ=3: witness bound  |w| 1 bits, public bound 3 bits, B = 4
+--- p = 1019, ℓ = 5, k = 3 (setup 8.5s)
+PASS  p=1019 ℓ=5: number of kernels  806
+PASS  p=1019 ℓ=5: reduced degree ℓ  
+PASS  p=1019 ℓ=5: principal neighbours of I2  156
+PASS  p=1019 ℓ=5: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=3
+PASS  p=1019 ℓ=5: φ* μ φ = ℓ^k μ0  
+PASS  p=1019 ℓ=5: φ primitive (no backtracking)  
+PASS  p=1019 ℓ=5: ℓφ rejected at the default bound  
+PASS  p=1019 ℓ=5: integer witness  
+PASS  p=1019 ℓ=5: witness bound  |w| 2 bits, public bound 3 bits, B = 4
+--- p = 1019, ℓ = 7, k = 2 (setup 31.0s)
+PASS  p=1019 ℓ=7: number of kernels  2850
+PASS  p=1019 ℓ=7: reduced degree ℓ  
+PASS  p=1019 ℓ=7: principal neighbours of I2  400
+PASS  p=1019 ℓ=7: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=2
+PASS  p=1019 ℓ=7: φ* μ φ = ℓ^k μ0  
+PASS  p=1019 ℓ=7: φ primitive (no backtracking)  
+PASS  p=1019 ℓ=7: ℓφ rejected at the default bound  
+PASS  p=1019 ℓ=7: integer witness  
+PASS  p=1019 ℓ=7: witness bound  |w| 1 bits, public bound 2 bits, B = 3
+PASS  p=1019 ℓ=2: valid signature  0.19s, 1 attempt(s)
+PASS  p=1019 ℓ=2: wrong message rejected  
+PASS  p=1019 ℓ=2: wrong witness rejected  
+PASS  p=1019 ℓ=2: witness correct only mod check prime rejected  
+PASS  p=1019 ℓ=2: tampered correction rejected  
+PASS  p=1019 ℓ=2: changed counter rejected  
+PASS  p=1019 ℓ=2: witness of an ℓ=3 key rejected  
+PASS  p=1019 ℓ=2: exhaustive search finds the secret  96 connections (with automorphisms), 0.2s
+PASS  p=1019 ℓ=3: valid signature  0.11s, 1 attempt(s)
+PASS  p=1019 ℓ=3: wrong message rejected  
+PASS  p=1019 ℓ=3: wrong witness rejected  
+PASS  p=1019 ℓ=3: witness correct only mod check prime rejected  
+PASS  p=1019 ℓ=3: tampered correction rejected  
+PASS  p=1019 ℓ=3: changed counter rejected  
+PASS  p=1019 ℓ=3: witness of an ℓ=5 key rejected  
+PASS  p=1019 ℓ=3: exhaustive search finds the secret  32 connections (with automorphisms), 0.2s
+PASS  p=1019 ℓ=5: valid signature  0.27s, 1 attempt(s)
+PASS  p=1019 ℓ=5: wrong message rejected  
+PASS  p=1019 ℓ=5: wrong witness rejected  
+PASS  p=1019 ℓ=5: witness correct only mod check prime rejected  
+PASS  p=1019 ℓ=5: tampered correction rejected  
+PASS  p=1019 ℓ=5: changed counter rejected  
+PASS  p=1019 ℓ=5: witness of an ℓ=7 key rejected  
+PASS  p=1019 ℓ=5: exhaustive search finds the secret  96 connections (with automorphisms), 0.6s
+PASS  p=1019 ℓ=7: valid signature  0.08s, 1 attempt(s)
+PASS  p=1019 ℓ=7: wrong message rejected  
+PASS  p=1019 ℓ=7: wrong witness rejected  
+PASS  p=1019 ℓ=7: witness correct only mod check prime rejected  
+PASS  p=1019 ℓ=7: tampered correction rejected  
+PASS  p=1019 ℓ=7: changed counter rejected  
+PASS  p=1019 ℓ=7: witness of an ℓ=2 key rejected  
+PASS  p=1019 ℓ=7: exhaustive search finds the secret  32 connections (with automorphisms), 0.1s
+--- p = 2305843009213693951, ℓ = 2, k = 57 (setup 0.7s)
+PASS  p=2305843009213693951 ℓ=2: number of kernels  35
+PASS  p=2305843009213693951 ℓ=2: reduced degree ℓ  
+PASS  p=2305843009213693951 ℓ=2: principal neighbours of I2  15
+PASS  p=2305843009213693951 ℓ=2: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=57
+PASS  p=2305843009213693951 ℓ=2: φ* μ φ = ℓ^k μ0  
+PASS  p=2305843009213693951 ℓ=2: φ primitive (no backtracking)  
+PASS  p=2305843009213693951 ℓ=2: ℓφ rejected at the default bound  
+PASS  p=2305843009213693951 ℓ=2: integer witness  
+PASS  p=2305843009213693951 ℓ=2: witness bound  |w| 14 bits, public bound 15 bits, B = 16
+--- p = 2305843009213693951, ℓ = 3, k = 36 (setup 1.8s)
+PASS  p=2305843009213693951 ℓ=3: number of kernels  130
+PASS  p=2305843009213693951 ℓ=3: reduced degree ℓ  
+PASS  p=2305843009213693951 ℓ=3: principal neighbours of I2  40
+PASS  p=2305843009213693951 ℓ=3: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=36
+PASS  p=2305843009213693951 ℓ=3: φ* μ φ = ℓ^k μ0  
+PASS  p=2305843009213693951 ℓ=3: φ primitive (no backtracking)  
+PASS  p=2305843009213693951 ℓ=3: ℓφ rejected at the default bound  
+PASS  p=2305843009213693951 ℓ=3: integer witness  
+PASS  p=2305843009213693951 ℓ=3: witness bound  |w| 14 bits, public bound 15 bits, B = 16
+--- p = 2305843009213693951, ℓ = 5, k = 24 (setup 8.9s)
+PASS  p=2305843009213693951 ℓ=5: number of kernels  806
+PASS  p=2305843009213693951 ℓ=5: reduced degree ℓ  
+PASS  p=2305843009213693951 ℓ=5: principal neighbours of I2  156
+PASS  p=2305843009213693951 ℓ=5: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=24
+PASS  p=2305843009213693951 ℓ=5: φ* μ φ = ℓ^k μ0  
+PASS  p=2305843009213693951 ℓ=5: φ primitive (no backtracking)  
+PASS  p=2305843009213693951 ℓ=5: ℓφ rejected at the default bound  
+PASS  p=2305843009213693951 ℓ=5: integer witness  
+PASS  p=2305843009213693951 ℓ=5: witness bound  |w| 14 bits, public bound 15 bits, B = 16
+--- p = 2305843009213693951, ℓ = 7, k = 20 (setup 30.1s)
+PASS  p=2305843009213693951 ℓ=7: number of kernels  2850
+PASS  p=2305843009213693951 ℓ=7: reduced degree ℓ  
+PASS  p=2305843009213693951 ℓ=7: principal neighbours of I2  400
+PASS  p=2305843009213693951 ℓ=7: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=20
+PASS  p=2305843009213693951 ℓ=7: φ* μ φ = ℓ^k μ0  
+PASS  p=2305843009213693951 ℓ=7: φ primitive (no backtracking)  
+PASS  p=2305843009213693951 ℓ=7: ℓφ rejected at the default bound  
+PASS  p=2305843009213693951 ℓ=7: integer witness  
+PASS  p=2305843009213693951 ℓ=7: witness bound  |w| 13 bits, public bound 15 bits, B = 16
+PASS  p=2305843009213693951 ℓ=2: valid signature  0.16s, 1 attempt(s)
+PASS  p=2305843009213693951 ℓ=2: wrong message rejected  
+PASS  p=2305843009213693951 ℓ=2: wrong witness rejected  
+PASS  p=2305843009213693951 ℓ=2: witness correct only mod check prime rejected  
+PASS  p=2305843009213693951 ℓ=2: tampered correction rejected  
+PASS  p=2305843009213693951 ℓ=2: changed counter rejected  
+PASS  p=2305843009213693951 ℓ=2: witness of an ℓ=3 key rejected  
+PASS  p=2305843009213693951 ℓ=3: valid signature  0.19s, 1 attempt(s)
+PASS  p=2305843009213693951 ℓ=3: wrong message rejected  
+PASS  p=2305843009213693951 ℓ=3: wrong witness rejected  
+PASS  p=2305843009213693951 ℓ=3: witness correct only mod check prime rejected  
+PASS  p=2305843009213693951 ℓ=3: tampered correction rejected  
+PASS  p=2305843009213693951 ℓ=3: changed counter rejected  
+PASS  p=2305843009213693951 ℓ=3: witness of an ℓ=5 key rejected  
+PASS  p=2305843009213693951 ℓ=5: valid signature  0.26s, 1 attempt(s)
+PASS  p=2305843009213693951 ℓ=5: wrong message rejected  
+PASS  p=2305843009213693951 ℓ=5: wrong witness rejected  
+PASS  p=2305843009213693951 ℓ=5: witness correct only mod check prime rejected  
+PASS  p=2305843009213693951 ℓ=5: tampered correction rejected  
+PASS  p=2305843009213693951 ℓ=5: changed counter rejected  
+PASS  p=2305843009213693951 ℓ=5: witness of an ℓ=7 key rejected  
+PASS  p=2305843009213693951 ℓ=7: valid signature  0.17s, 1 attempt(s)
+PASS  p=2305843009213693951 ℓ=7: wrong message rejected  
+PASS  p=2305843009213693951 ℓ=7: wrong witness rejected  
+PASS  p=2305843009213693951 ℓ=7: witness correct only mod check prime rejected  
+PASS  p=2305843009213693951 ℓ=7: tampered correction rejected  
+PASS  p=2305843009213693951 ℓ=7: changed counter rejected  
+PASS  p=2305843009213693951 ℓ=7: witness of an ℓ=2 key rejected  
+--- p = 170141183460469231731687303715884105727, ℓ = 2, k = 123 (setup 3.1s)
+PASS  p=170141183460469231731687303715884105727 ℓ=2: number of kernels  35
+PASS  p=170141183460469231731687303715884105727 ℓ=2: reduced degree ℓ  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: principal neighbours of I2  15
+PASS  p=170141183460469231731687303715884105727 ℓ=2: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=123
+PASS  p=170141183460469231731687303715884105727 ℓ=2: φ* μ φ = ℓ^k μ0  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: φ primitive (no backtracking)  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: ℓφ rejected at the default bound  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: integer witness  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: witness bound  |w| 31 bits, public bound 32 bits, B = 33
+--- p = 170141183460469231731687303715884105727, ℓ = 3, k = 78 (setup 3.0s)
+PASS  p=170141183460469231731687303715884105727 ℓ=3: number of kernels  130
+PASS  p=170141183460469231731687303715884105727 ℓ=3: reduced degree ℓ  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: principal neighbours of I2  40
+PASS  p=170141183460469231731687303715884105727 ℓ=3: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=78
+PASS  p=170141183460469231731687303715884105727 ℓ=3: φ* μ φ = ℓ^k μ0  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: φ primitive (no backtracking)  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: ℓφ rejected at the default bound  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: integer witness  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: witness bound  |w| 30 bits, public bound 32 bits, B = 33
+--- p = 170141183460469231731687303715884105727, ℓ = 5, k = 53 (setup 9.2s)
+PASS  p=170141183460469231731687303715884105727 ℓ=5: number of kernels  806
+PASS  p=170141183460469231731687303715884105727 ℓ=5: reduced degree ℓ  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: principal neighbours of I2  156
+PASS  p=170141183460469231731687303715884105727 ℓ=5: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=53
+PASS  p=170141183460469231731687303715884105727 ℓ=5: φ* μ φ = ℓ^k μ0  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: φ primitive (no backtracking)  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: ℓφ rejected at the default bound  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: integer witness  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: witness bound  |w| 31 bits, public bound 32 bits, B = 33
+--- p = 170141183460469231731687303715884105727, ℓ = 7, k = 44 (setup 32.5s)
+PASS  p=170141183460469231731687303715884105727 ℓ=7: number of kernels  2850
+PASS  p=170141183460469231731687303715884105727 ℓ=7: reduced degree ℓ  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: principal neighbours of I2  400
+PASS  p=170141183460469231731687303715884105727 ℓ=7: degree bound ℓ^k ≤ p/8 < ℓ^(k+1)  k=44
+PASS  p=170141183460469231731687303715884105727 ℓ=7: φ* μ φ = ℓ^k μ0  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: φ primitive (no backtracking)  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: ℓφ rejected at the default bound  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: integer witness  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: witness bound  |w| 31 bits, public bound 32 bits, B = 33
+PASS  p=170141183460469231731687303715884105727 ℓ=2: valid signature  0.25s, 1 attempt(s)
+PASS  p=170141183460469231731687303715884105727 ℓ=2: wrong message rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: wrong witness rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: witness correct only mod check prime rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: tampered correction rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: changed counter rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=2: witness of an ℓ=3 key rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: valid signature  0.10s, 1 attempt(s)
+PASS  p=170141183460469231731687303715884105727 ℓ=3: wrong message rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: wrong witness rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: witness correct only mod check prime rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: tampered correction rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: changed counter rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=3: witness of an ℓ=5 key rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: valid signature  0.12s, 1 attempt(s)
+PASS  p=170141183460469231731687303715884105727 ℓ=5: wrong message rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: wrong witness rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: witness correct only mod check prime rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: tampered correction rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: changed counter rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=5: witness of an ℓ=7 key rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: valid signature  0.20s, 2 attempt(s)
+PASS  p=170141183460469231731687303715884105727 ℓ=7: wrong message rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: wrong witness rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: witness correct only mod check prime rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: tampered correction rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: changed counter rejected  
+PASS  p=170141183460469231731687303715884105727 ℓ=7: witness of an ℓ=2 key rejected  
+
+0 failure(s) in 141s

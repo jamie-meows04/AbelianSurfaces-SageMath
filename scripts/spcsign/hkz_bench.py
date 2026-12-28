@@ -4,7 +4,7 @@ SPCsign writes the secret connection φ in a basis of M2(O0) reduced for the
 quadratic form Q(X) = trd tr(X* μ X). This script compares, for random keys:
 
 - LLL: Sage's ``LLL_gram`` on the 16 x 16 Gram matrix (what
-  ``zk_toy.Statement`` does);
+  ``spcsign.spc_sign.Statement`` does);
 - HKZ: the same LLL basis, then BKZ with block size 16 (a full HKZ reduction
   in dimension 16) with fpylll, on an integer basis obtained from a scaled
   Cholesky factor of the LLL-reduced Gram matrix. The transformation is
@@ -22,12 +22,23 @@ Usage::
 - ``p``: prime congruent to 3 mod 4 (e.g. 2^127 - 1).
 - ``keys``: number of random keys (default 5).
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import sys
 import time
 from sage.all import ZZ, QQ, RealField, matrix, set_random_seed
 from fpylll import IntegerMatrix, BKZ
 from klpt2.iko import IKO
-from spcsign.spc import SPC
+from spcsign.spc_sign import SPC
 
 PREC = 320          # working precision of the Cholesky factor
 SCALE = 100         # the integer basis is round(2^SCALE L)

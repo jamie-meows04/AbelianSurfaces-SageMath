@@ -1,8 +1,9 @@
 """SPC-Sign over the integers: VOLE-in-the-head with no range proof.
 
-Same statement as ``zk_toy.py``: the signer knows the 16 integer coordinates
-w of a connection φ (in a basis of M2(O0) reduced for trd tr(X* μ X)) with
-f_j(w) = t_j for the 6 integer quadratic equations of φ* μ φ = 2^n μ0.
+Same statement as ``spcsign.spc_sign.Statement``: the signer knows the 16
+integer coordinates w of a connection φ (in a basis of M2(O0) reduced for
+trd tr(X* μ X)) with f_j(w) = t_j for the 6 integer quadratic equations of
+φ* μ φ = 2^n μ0.
 
 The earlier proofs worked in a field F_q and needed q > 2^n plus a range
 proof, so that the equations mod q held over Z; every committed digit then
@@ -68,13 +69,23 @@ Usage::
 - ``tau``: repetitions (default ⌈(128 - grind) / log2 N⌉).
 - ``grind``: grinding bits (default 16).
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import hashlib
 import sys
 import time
 from sage.all import ZZ, matrix, next_prime, set_random_seed
 from klpt2.iko import IKO
-from spcsign.spc import SPC
-from spcsign.zk_toy import Statement
+from spcsign.spc_sign import SPC, Statement
 
 λ_BITS = 128
 κ = 12                       # R = 2^(B + κ): abort rate about 16 τ 2^-κ

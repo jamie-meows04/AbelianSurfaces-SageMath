@@ -24,12 +24,23 @@ Usage::
 - ``m``: commitments have degree 3^m.
 - ``trials``: number of key pairs (default 3).
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import sys
 import time
 from sage.all import (ZZ, Zmod, block_matrix, identity_matrix, matrix,
                       random_vector, set_random_seed, vector)
 from klpt2.iko import IKO
-from spcsign.spc import SPC
+from spcsign.spc_sign import SPC
 
 
 class Torsion:

@@ -1,8 +1,8 @@
 """Smaller SPC-Sign proofs: radix-2^k digits and one QuickSilver check.
 
-Same statement as ``zk_toy.py`` (16 integer coordinates x of a secret
-connection φ, with φ* μ φ = 2^n μ0 written as 6 integer quadratic equations
-f_j(x) = t_j), proved with a VOLE-based proof in the style of QuickSilver /
+Same statement as ``spcsign.spc_sign.Statement`` (16 integer coordinates x
+of a secret connection φ, with φ* μ φ = 2^n μ0 written as 6 integer
+quadratic equations f_j(x) = t_j), proved with a VOLE-based proof in the style of QuickSilver /
 VOLE-in-the-head instead of a Baum--Nof MPC-in-the-head proof.
 
 Changes that shrink the proof:
@@ -35,13 +35,23 @@ Usage::
 - ``k``: digits in radix 2^k (default: the size-optimal k).
 - ``base``: ``I2`` (default) or ``random``.
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import random
 import sys
 import time
 from sage.all import ZZ, next_prime, set_random_seed
 from klpt2.iko import IKO
-from spcsign.spc import SPC
-from spcsign.zk_toy import Statement
+from spcsign.spc_sign import SPC, Statement
 
 λ_BITS = 128
 

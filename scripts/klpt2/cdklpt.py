@@ -32,8 +32,8 @@ The output `\gamma` can be fed into the rest of the library, e.g.
 :meth:`IKO.codomain` recovers `μ` from `λ` and `\gamma`.
 
 This is a reimplementation of the proof-of-concept code of [CDKLPT2025]_
-(https://github.com/KLPT2/KLPT2), which has a number of bugs; they are fixed
-here.
+(https://github.com/KLPT2/KLPT2, MIT licence, reproduced in the header of
+this file), which has a number of bugs; they are fixed here.
 
 .. RUBRIC:: Conventions
 
@@ -83,6 +83,33 @@ AUTHORS:
 # the Free Software Foundation, either version 2 of the License, or
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
+# ****************************************************************************
+#
+# This file is a reimplementation of the proof-of-concept code at
+# https://github.com/KLPT2/KLPT2, which is distributed under the following
+# licence:
+#
+# MIT License
+#
+# Copyright (c) 2024 KLPT2
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 # ****************************************************************************
 
 from __future__ import annotations

@@ -14,6 +14,17 @@ Gram matrix of h lies in H_p (entries in P = j O0, det p); by
 fixed point t0 of an order-5 automorphism gives the vertex with
 automorphism group Z/10, i.e. Jac(y^2 = x^5 - 1) [Ibu20, Section 4].
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 from __future__ import annotations
 
 import itertools

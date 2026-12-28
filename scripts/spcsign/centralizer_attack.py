@@ -24,11 +24,22 @@ Usage::
 
     python spcsign/centralizer_attack.py p [trials]
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import sys
 import time
 from sage.all import QQ, ZZ, matrix, set_random_seed
 from klpt2.iko import IKO
-from spcsign.spc import SPC
+from spcsign.spc_sign import SPC
 from spcsign.sidh_id_attack import metric
 
 

@@ -1,5 +1,34 @@
-# Type annotations (added for the abelian_surface library; the code is
-# otherwise unchanged)
+# This file is richelot_aux.py from
+# https://github.com/GiacomoPope/Castryck-Decru-SageMath, the SageMath
+# implementation of the Castryck--Decru attack on SIDH by G. Pope,
+# R. Oudompheng and L. Panny (based on Magma code by W. Castryck and
+# T. Decru). FromProdToJac and FromJacToJac were derived by R. Oudompheng.
+# The only change is the type annotations added below; the code is
+# otherwise unchanged. It is distributed under the following licence:
+#
+# MIT License
+#
+# Copyright (c) 2023 Giacomo Pope, Rémy Oudompheng, Lorenz Panny
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+
+# Type annotations (added for the abelian_surface library)
 from __future__ import annotations
 
 from collections.abc import Callable

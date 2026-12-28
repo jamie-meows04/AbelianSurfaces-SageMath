@@ -16,6 +16,10 @@ This module implements the morphisms of the abelian surfaces of
   :class:`GluingIsogeny`, :class:`ProductIsogeny22` and
   :class:`AntiIsometryIsogeny`, for the four kinds of `(2,2)`-isogenies and
   the anti-isometry of a product;
+- :class:`AbelianSurfaceIsogeny33` and its subclasses
+  :class:`JacobianIsogeny33`, :class:`SplittingIsogeny33`,
+  :class:`GluingIsogeny33`, :class:`ProductIsogeny33` and
+  :class:`AntiIsometryIsogeny33`, for the five kinds of `(3,3)`-isogenies;
 - :class:`AbelianSurfaceIsomorphism`: isomorphisms, e.g., changes of model;
 - :class:`AbelianSurfaceHom_composite`: chains of isogenies, as returned by
   :meth:`AbelianSurface.isogeny`.
@@ -65,7 +69,12 @@ from sage.rings.integer import Integer
 if TYPE_CHECKING:
     # Only for annotations: abelian_surface imports this module.
     from .abelian_surface import (
-        AbelianSurface, Int, KernelGens, Mat, PointMap, Points, SurfacePoint)
+        AbelianSurface, EllipticCurvePoint, FieldElt, Int, KernelGens, Mat,
+        PointMap, Points, SurfacePoint)
+    from sage.schemes.elliptic_curves.ell_finite_field import (
+        EllipticCurve_finite_field)
+    from sage.schemes.elliptic_curves.hom import EllipticCurveHom
+    from sage.rings.polynomial.polynomial_element import Polynomial
     from sage.rings.finite_rings.finite_field_base import FiniteField
 
 
@@ -617,7 +626,8 @@ class AbelianSurfaceHom(Morphism):
         if not self._kernel_gens:
             raise NotImplementedError("the base change of a map with no "
                                       "kernel generators is not known")
-        ψ = DK.isogeny22(self._change_points(DK))
+        isogeny = DK.isogeny33 if self._reduced_degree == 3 else DK.isogeny22
+        ψ = isogeny(self._change_points(DK))
         B = ψ.codomain()
         candidates = [AbelianSurfaceIsomorphism._base_change(B, CK)]
         ι = self._matching_isomorphism(candidates, DK, CK, ψ,
@@ -1247,9 +1257,10 @@ class AbelianSurfaceIsogeny22(AbelianSurfaceHom):
         the images of the rational `2`-torsion points are used. Then
         `\hat\varphi = \iota \circ \psi`, where `\psi` is the `(2,2)`-isogeny
         from the codomain with that kernel and `\iota` is the isomorphism
-        from the codomain of `\psi` to the domain of ``self`` (see
-        ``isomorphisms``) with `\iota(\psi(\varphi(P))) = 2P` on random
-        points `P`.
+        from the codomain of `\psi` to the domain of ``self`` with
+        `\iota(\psi(\varphi(P))) = 2P`. It is read off three such images
+        by :meth:`_isomorphism_from_images`, with no root finding; if that
+        fails, it is searched among ``isomorphisms``.
 
         If `\psi` is computed over an extension of the base field, so is
         `\hat\varphi`; its last factor descends the images to the domain of
@@ -1372,22 +1383,422 @@ class AbelianSurfaceIsogeny22(AbelianSurfaceHom):
         ψ = B.isogeny22(kernel_gens)
         C = ψ.codomain()
         F, L = A.base_ring(), C.base_ring()
-        AL = A if L is F else A.change_ring(L)
-        Ps = [A.random_element() for _ in range(2)]
-        images = [ψ(self(P)) for P in Ps]
-        targets = [2 * P if AL is A else AL.base_change_point(2 * P)
-                   for P in Ps]
-        for ι in C.isomorphisms(AL):
-            if all(ι(Q) == T for Q, T in zip(images, targets)):
-                break
-        else:
-            raise RuntimeError("no isomorphism to the domain composes to [2]")
-        if AL is not A:
-            # descend the images to the base field of the domain
-            ι = AbelianSurfaceIsomorphism._base_change(AL, A) * ι
+        ι = None
+        if L is F:
+            for _ in range(2):
+                # a second set of points if the first one is degenerate
+                Ps = self._test_points(A, 3)
+                ι = self._isomorphism_from_images(
+                    C, A, [ψ._call_(self._call_(P)) for P in Ps],
+                    [2 * P for P in Ps])
+                if ι is not None:
+                    break
+        if ι is None:
+            AL = A if L is F else A.change_ring(L)
+            Ps = [A.random_element() for _ in range(2)]
+            images = [ψ(self(P)) for P in Ps]
+            targets = [2 * P if AL is A else AL.base_change_point(2 * P)
+                       for P in Ps]
+            for ι in C.isomorphisms(AL):
+                if all(ι(Q) == T for Q, T in zip(images, targets)):
+                    break
+            else:
+                raise RuntimeError("no isomorphism to the domain composes "
+                                   "to [2]")
+            if AL is not A:
+                # descend the images to the base field of the domain
+                ι = AbelianSurfaceIsomorphism._base_change(AL, A) * ι
         φ̂ = ψ.post_compose(ι, kernel_gens)
         φ̂.dual.set_cache(self)
         return φ̂
+
+    @staticmethod
+    def _ec_random_point(E: EllipticCurve_finite_field) -> EllipticCurvePoint:
+        r"""
+        Return a random affine point of the elliptic curve ``E``, which has
+        `a_1 = a_3 = 0`.
+
+        The `y`-coordinate is a square root by ``_sqrts``; Sage's ``lift_x``
+        costs about 5 ms at 256 bits.
+
+        This is used by :meth:`_test_points` and
+        :meth:`ProductIsogeny22.dual`.
+
+        INPUT:
+
+        - ``E`` -- an elliptic curve `y^2 = x^3 + a_2x^2 + a_4x + a_6`
+
+        OUTPUT: a point of ``E``
+
+        EXAMPLES::
+
+            sage: E = EllipticCurve(GF(103), [0, 1, 0, 2, 3])
+            sage: AbelianSurfaceIsogeny22._ec_random_point(E) in E
+            True
+        """
+        from .abelian_surface import _sqrts
+        F = E.base_ring()
+        _, a2, _, a4, a6 = E.a_invariants()
+        while True:
+            X = F.random_element()
+            ys = _sqrts(((X + a2) * X + a4) * X + a6)
+            if ys:
+                return E.point([X, ys[0], F.one()], check=False)
+
+    @staticmethod
+    def _test_points(A: AbelianSurface, n: Int) -> list[SurfacePoint]:
+        r"""
+        Return ``n`` random points of ``A``.
+
+        On a product whose curves have `a_1 = a_3 = 0`, the points come from
+        :meth:`_ec_random_point`; otherwise ``A.random_element()`` is used.
+
+        This is used by :meth:`_dual_from_kernel`.
+
+        INPUT:
+
+        - ``A`` -- a Jacobian or an elliptic product
+
+        - ``n`` -- non-negative integer
+
+        OUTPUT: a list of points of ``A``
+
+        EXAMPLES::
+
+            sage: E = EllipticCurve(GF(103), [0, 1, 0, 2, 3])
+            sage: A = EllipticProduct(E, E)
+            sage: len(AbelianSurfaceIsogeny22._test_points(A, 3))
+            3
+        """
+        if hasattr(A, 'E1') and not any(E.a1() or E.a3()
+                                        for E in (A.E1, A.E2)):
+            ec_point = AbelianSurfaceIsogeny22._ec_random_point
+            return [A(ec_point(A.E1), ec_point(A.E2)) for _ in range(n)]
+        return [A.random_element() for _ in range(n)]
+
+    @staticmethod
+    def _isomorphism_from_images(
+        C: AbelianSurface,
+        A: AbelianSurface,
+        images: Points,
+        targets: Points
+    ) -> AbelianSurfaceIsomorphism | None:
+        r"""
+        Return the isomorphism `\iota: C \to A` with `\iota(Q_k) = T_k`,
+        read off the images, or ``None``.
+
+        For Jacobians this is :meth:`_jacobian_isomorphism_from_images`, for
+        elliptic products :meth:`_product_isomorphism_from_images`.
+
+        This is used by :meth:`_dual_from_kernel`.
+
+        INPUT:
+
+        - ``C``, ``A`` -- two Jacobians or two elliptic products over the
+          same field
+
+        - ``images`` -- points `Q_k` of ``C``
+
+        - ``targets`` -- points `T_k` of ``A``
+
+        OUTPUT: an :class:`AbelianSurfaceIsomorphism`, or ``None`` if the
+        surfaces are of different kinds or the data are degenerate
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: E1 = EllipticCurve(F, [-1, 0])
+            sage: J = HyperellipticJacobian_g2_generic(polygen(F)^5 - 1)
+            sage: A = EllipticProduct(E1, E1)
+            sage: AbelianSurfaceIsogeny22._isomorphism_from_images(
+            ....:     J, A, [], []) is None
+            True
+        """
+        cls = AbelianSurfaceIsogeny22
+        if hasattr(C, 'E1') and hasattr(A, 'E1'):
+            return cls._product_isomorphism_from_images(C, A, images,
+                                                        targets)
+        if hasattr(C, 'mobius_isomorphism') \
+                and hasattr(A, 'mobius_isomorphism'):
+            return cls._jacobian_isomorphism_from_images(C, A, images,
+                                                         targets)
+        return None
+
+    @staticmethod
+    def _mobius_from_quadratics(
+        Gs: list[Polynomial],
+        Hs: list[Polynomial]
+    ) -> tuple[FieldElt, ...] | None:
+        r"""
+        Return `(a, b, c, d)` with `G_k(aX + bZ, cX + dZ) = \lambda_k H_k(X,
+        Z)` for `k = 1, 2, 3`, or ``None``.
+
+        The `G_k` and `H_k` are monic quadratics, read as binary quadratic
+        forms with coordinates `(g_2, g_1, g_0)`. The substitution `L: G
+        \mapsto G \circ M` is linear and scales the polar form
+
+        .. MATH::
+
+            B(p, q) = p_1q_1 - 2(p_2q_0 + p_0q_2)
+
+        of the discriminant by `\det(M)^2`. Hence `\lambda_i \lambda_j
+        B(H_i, H_j) = \kappa B(G_i, G_j)`. With `\lambda_1 = 1` this gives
+        `\kappa`, `\lambda_2` and `\lambda_3` without a square root. Then
+        `L` is known on the basis `G_k`. Its columns are the images of `X^2,
+        XZ, Z^2`, i.e., multiples of `(a^2, 2ab, b^2)`, `(ac, ad + bc, bd)`
+        and `(c^2, 2cd, d^2)`, from which `M` is read off.
+
+        This is used by :meth:`_jacobian_isomorphism_from_images`.
+
+        INPUT:
+
+        - ``Gs``, ``Hs`` -- lists of three monic quadratics over a field
+
+        OUTPUT: a tuple `(a, b, c, d)` with `ad - bc \neq 0`, or ``None`` if
+        the forms are dependent, a polar form vanishes or the data are
+        inconsistent
+
+        EXAMPLES::
+
+            sage: F = GF(101); x = polygen(F)
+            sage: a, b, c, d = F(2), F(3), F(5), F(7)
+            sage: def pull(u):  # monic multiple of u(ax + b, cx + d)
+            ....:     return (u[2] * (a*x + b)^2 + u[1] * (a*x + b) * (c*x + d)
+            ....:             + u[0] * (c*x + d)^2).monic()
+            sage: Gs = [x^2 + 1, x^2 + 3*x + 9, x^2 + 50*x + 2]
+            sage: M = AbelianSurfaceIsogeny22._mobius_from_quadratics(
+            ....:     Gs, [pull(G) for G in Gs])
+            sage: M[0] / M[2] == a / c and M[1] / M[3] == b / d
+            True
+
+        TESTS::
+
+            sage: AbelianSurfaceIsogeny22._mobius_from_quadratics(
+            ....:     [x^2 - 1, x^2 - 4, x^2 - 9], [x^2 - 1, x^2 - 4, x^2 - 9])
+        """
+        from sage.matrix.constructor import Matrix
+        from sage.modules.free_module_element import vector
+        F = Gs[0].base_ring()
+
+        def polar(p, q):
+            return p[1] * q[1] - 2 * (p[0] * q[2] + p[2] * q[0])
+
+        G = [vector(F, (g[2], g[1], g[0])) for g in Gs]
+        H = [vector(F, (h[2], h[1], h[0])) for h in Hs]
+        BH = [[polar(H[i], H[j]) for j in range(3)] for i in range(3)]
+        if not all(c for row in BH for c in row):
+            return None
+        β = [[polar(G[i], G[j]) / BH[i][j] for j in range(3)]
+             for i in range(3)]
+        if not β[0][0]:
+            return None
+        λ = [F.one(), β[0][1] / β[0][0], β[0][2] / β[0][0]]
+        # λ_i λ_j = κ β_ij with κ = 1/β_11
+        if (λ[1] * λ[2] * β[0][0] != β[1][2]
+                or λ[1] ** 2 * β[0][0] != β[1][1]
+                or λ[2] ** 2 * β[0][0] != β[2][2]):
+            return None
+        MG = Matrix(F, G).transpose()
+        if not MG.det():
+            return None
+        L = Matrix(F, [λ[k] * H[k] for k in range(3)]).transpose() * ~MG
+        c0, c1, c2 = L.column(0), L.column(1), L.column(2)
+        # (a, b) and (c, d) up to factors, from (a^2, 2ab, b^2), (c^2, ...)
+        a0, b0 = (2 * c0[0], c0[1]) if c0[0] else (c0[1], 2 * c0[2])
+        g0, d0 = (2 * c2[0], c2[1]) if c2[0] else (c2[1], 2 * c2[2])
+        # (a, b) = k (a0, b0), (c, d) = (g0, d0): column 0 is t k^2 m0 and
+        # column 1 is t k m1
+        m0 = (a0 * a0, 2 * a0 * b0, b0 * b0)
+        m1 = (a0 * g0, a0 * d0 + b0 * g0, b0 * d0)
+        i = next((i for i in range(3) if m1[i] and c1[i]), None)
+        j = next((j for j in range(3) if m0[j]), None)
+        if i is None or j is None:
+            return None
+        k = (c0[j] / m0[j]) / (c1[i] / m1[i])
+        M = (k * a0, k * b0, g0, d0)
+        if not M[0] * M[3] - M[1] * M[2]:
+            return None
+        return M
+
+    @staticmethod
+    def _jacobian_isomorphism_from_images(
+        C: AbelianSurface,
+        A: AbelianSurface,
+        images: Points,
+        targets: Points
+    ) -> AbelianSurfaceIsomorphism | None:
+        r"""
+        Return the isomorphism `\iota: C \to A` of Jacobians with
+        `\iota(Q_k) = T_k`, or ``None``.
+
+        The `x`-map `M` of `\iota` sends the roots of `u(Q_k)` to those of
+        `u(T_k)`, so `u(T_k) \circ M` is a multiple of `u(Q_k)`; `M` comes
+        from :meth:`_mobius_from_quadratics`. Then `f_A(aX + b, cX + d) =
+        e^2 f_C(X)` gives `e^2`, and the images fix the sign of `e`.
+
+        This is used by :meth:`_isomorphism_from_images`.
+
+        INPUT:
+
+        - ``C``, ``A`` -- Jacobians over the same field
+
+        - ``images`` -- at least three divisor classes `Q_k` of ``C``
+
+        - ``targets`` -- divisor classes `T_k` of ``A``
+
+        OUTPUT: an :class:`AbelianSurfaceIsomorphism` or ``None``
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^6 + 2*x^5 + 3*x + 7)
+            sage: Jʼ = HyperellipticJacobian_g2_generic(J._poly(3*x + 1) / 49)
+            sage: ι0 = Jʼ.mobius_isomorphism(J, (3, 1, 0, 1), F(7))
+            sage: Ps = [Jʼ.random_element() for _ in range(4)]
+            sage: cls = AbelianSurfaceIsogeny22
+            sage: ι = cls._jacobian_isomorphism_from_images(
+            ....:     Jʼ, J, Ps, [ι0(P) for P in Ps])
+            sage: all(ι(P) == ι0(P) for P in Ps)
+            True
+        """
+        from .abelian_surface import _sqrts
+        pairs = [(T.uv()[0], Q.uv()[0]) for Q, T in zip(images, targets)]
+        pairs = [(g, h) for g, h in pairs if g.degree() == 2 == h.degree()]
+        if len(pairs) < 3:
+            return None
+        M = AbelianSurfaceIsogeny22._mobius_from_quadratics(
+            [g for g, _ in pairs[:3]], [h for _, h in pairs[:3]])
+        if M is None:
+            return None
+        a, b, c, d = M
+        fA, fC = A._poly, C._poly
+        x = fC.parent().gen()
+        num, den = a * x + b, c * x + d
+        h = sum(fA[n] * num ** n * den ** (6 - n) for n in range(7))
+        k = next(n for n in range(7) if fC[n])
+        e2 = h[k] / fC[k]
+        if h != e2 * fC:
+            return None
+        for e in _sqrts(e2):
+            ι = C.mobius_isomorphism(A, M, e)
+            if all(ι._call_(Q) == T for Q, T in zip(images, targets)):
+                return ι
+        return None
+
+    @staticmethod
+    def _ec_isomorphism_from_images(
+        E: EllipticCurve_finite_field,
+        Eʼ: EllipticCurve_finite_field,
+        Rs: list[EllipticCurvePoint],
+        Ts: list[EllipticCurvePoint]
+    ) -> tuple[FieldElt, FieldElt] | None:
+        r"""
+        Return `(u, r)` such that `(x, y) \mapsto (u^2x + r, u^3y)` sends the
+        points ``Rs`` of ``E`` to the points ``Ts`` of ``Eʼ``, or ``None``.
+
+        Both curves have `a_1 = a_3 = 0`. Two points with distinct
+        `x`-coordinates give `u^2` and `r` linearly, and `u = u^3/u^2` comes
+        from one `y`-coordinate. This avoids Sage's isomorphism search.
+
+        This is used by :meth:`_product_isomorphism_from_images` and
+        :meth:`ProductIsogeny22.dual`.
+
+        INPUT:
+
+        - ``E``, ``Eʼ`` -- elliptic curves over the same field
+
+        - ``Rs``, ``Ts`` -- lists of points of ``E`` and ``Eʼ``
+
+        OUTPUT: a pair of field elements, or ``None`` if a curve has `a_1`
+        or `a_3 \neq 0`, the points are degenerate or no such map exists
+
+        EXAMPLES::
+
+            sage: F = GF(103); E = EllipticCurve(F, [0, 1, 0, 2, 3])
+            sage: Eʼ = E.change_weierstrass_model(2, 3, 0, 0)
+            sage: γ = E.isomorphism_to(Eʼ)
+            sage: Rs = [E.random_point() for _ in range(4)]
+            sage: u, r = AbelianSurfaceIsogeny22._ec_isomorphism_from_images(
+            ....:     E, Eʼ, Rs, [γ(R) for R in Rs])
+            sage: all(γ(R) == Eʼ(u^2 * R[0] + r, u^3 * R[1]) for R in Rs if R)
+            True
+        """
+        if E.a1() or E.a3() or Eʼ.a1() or Eʼ.a3():
+            return None
+        pts = [(R, T) for R, T in zip(Rs, Ts)
+               if not R.is_zero() and not T.is_zero() and R[1] and T[1]]
+        for R1, T1 in pts:
+            for R2, T2 in pts:
+                if R1[0] != R2[0]:
+                    u2 = (T1[0] - T2[0]) / (R1[0] - R2[0])
+                    if not u2:
+                        return None
+                    u = (T1[1] / R1[1]) / u2
+                    if u * u != u2:
+                        return None
+                    return u, T1[0] - u2 * R1[0]
+        return None
+
+    @staticmethod
+    def _product_isomorphism_from_images(
+        C: AbelianSurface,
+        A: AbelianSurface,
+        images: Points,
+        targets: Points
+    ) -> AbelianSurfaceIsomorphism | None:
+        r"""
+        Return the isomorphism `\iota: C \to A` of elliptic products with
+        `\iota(Q_k) = T_k`, or ``None``.
+
+        Both orders of the factors are tried. Each factor isomorphism is
+        solved by :meth:`_ec_isomorphism_from_images`.
+
+        This is used by :meth:`_isomorphism_from_images`.
+
+        INPUT:
+
+        - ``C``, ``A`` -- elliptic products over the same field
+
+        - ``images``, ``targets`` -- lists of points of ``C`` and ``A``
+
+        OUTPUT: an :class:`AbelianSurfaceIsomorphism` or ``None``
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: E1 = EllipticCurve(F, [-1, 0]); E2 = EllipticCurve(F, [3, 5])
+            sage: E1ʼ = E1.change_weierstrass_model(ω, 2, 0, 0)
+            sage: C, A = EllipticProduct(E2, E1ʼ), EllipticProduct(E1, E2)
+            sage: ι0 = C.isomorphisms(A)[0]
+            sage: Ps = [C.random_element() for _ in range(3)]
+            sage: ι = AbelianSurfaceIsogeny22._product_isomorphism_from_images(
+            ....:     C, A, Ps, [ι0(P) for P in Ps])
+            sage: all(ι(P) == ι0(P) for P in Ps)
+            True
+        """
+        from sage.schemes.elliptic_curves.weierstrass_morphism import (
+            WeierstrassIsomorphism)
+        for swap in (False, True):
+            tA = (A.E2, A.E1) if swap else (A.E1, A.E2)
+            γs = []
+            for i, (E, Eʼ) in enumerate(zip((C.E1, C.E2), tA)):
+                j = 1 - i if swap else i
+                if E.j_invariant() != Eʼ.j_invariant():
+                    break
+                ur = AbelianSurfaceIsogeny22._ec_isomorphism_from_images(
+                    E, Eʼ, [Q[i] for Q in images], [T[j] for T in targets])
+                if ur is None:
+                    break
+                u, r = ur
+                # Sage's (u, r, s, t) is x = u^2 x' + r from the codomain
+                γs.append(WeierstrassIsomorphism(
+                    E, (1 / u, -r / u ** 2, 0, 0), Eʼ))
+            else:
+                ι = C._product_isomorphism(A, γs[0], γs[1], swap)
+                if all(ι._call_(Q) == T for Q, T in zip(images, targets)):
+                    return ι
+        return None
 
 
 class RichelotIsogeny(AbelianSurfaceIsogeny22):
@@ -1492,9 +1903,8 @@ class ProductIsogeny22(AbelianSurfaceIsogeny22):
 
         The `2`-isogenies `\phi_i` are saved by
         :meth:`EllipticProduct.product22`, and their duals are computed by
-        Sage. The kernel is generated by `(T_1, O)` and `(O, T_2)`, with
-        `T_i` the generator of `\ker \hat\phi_i`, read off its kernel
-        polynomial.
+        :meth:`_dual_2_isogeny`. The kernel is generated by `(T_1, O)` and
+        `(O, T_2)`, with `T_i` the generator of `\ker \hat\phi_i`.
 
         OUTPUT: a :class:`ProductIsogeny22`
 
@@ -1522,20 +1932,93 @@ class ProductIsogeny22(AbelianSurfaceIsogeny22):
             [True, True]
         """
         A, B = self.domain(), self.codomain()
-        φ1, φ2 = self._dual_ingredients['isogenies']
-        φ̂1, φ̂2 = φ1.dual(), φ2.dual()
+        duals, Ts = [], []
+        for E, φ in zip((A.E1, A.E2), self._dual_ingredients['isogenies']):
+            φ̂, T = self._dual_2_isogeny(E, φ)
+            duals.append(φ̂)
+            Ts.append(T)
+        φ̂1, φ̂2 = duals
 
         def φ̂(P: SurfacePoint) -> SurfacePoint:
             return A(φ̂1(P[0]), φ̂2(P[1]))
 
-        T1, T2 = (E.lift_x(-ψ.kernel_polynomial()[0])
-                  for E, ψ in ((B.E1, φ̂1), (B.E2, φ̂2)))
-        Kʼ = (B(T1, B.E2(0)), B(B.E1(0), T2))
+        Kʼ = (B(Ts[0], B.E2(0)), B(B.E1(0), Ts[1]))
         χ = ProductIsogeny22(B, A, Kʼ, φ̂)
         χ._dual_ingredients['isogenies'] = (φ̂1, φ̂2)
         χ.dual.set_cache(self)
         return χ
 
+
+    @staticmethod
+    def _dual_2_isogeny(
+        E: EllipticCurve_finite_field,
+        φ: EllipticCurveHom
+    ) -> tuple[EllipticCurveHom, EllipticCurvePoint]:
+        r"""
+        Return the dual of the `2`-isogeny `\phi: \mathcal{E} \to
+        \mathcal{E}'` and a generator of its kernel.
+
+        The kernel of `\hat\phi` is generated by `T' = \phi(T)` for a point
+        `T` of order `2` outside `\ker \phi`; its `x`-coordinate is a root
+        of the quotient of the cubic by `x - x(P)`, `\ker\phi = \langle P
+        \rangle`, found with one square root. Then `\hat\phi = \gamma
+        \circ \psi` with `\psi` Vélu's isogeny with kernel `\langle T'
+        \rangle` and `\gamma` solved by
+        :meth:`AbelianSurfaceIsogeny22._ec_isomorphism_from_images` from
+        `\gamma(\psi(\phi(R))) = 2R`. This replaces Sage's ``dual()``,
+        which it uses only if a curve has `a_1` or `a_3 \neq 0` or `T` is
+        not rational.
+
+        This is used by :meth:`dual`.
+
+        INPUT:
+
+        - ``E`` -- the domain of ``φ``
+
+        - ``φ`` -- a Sage isogeny of degree `2`
+
+        OUTPUT: a pair (dual isogeny, point of order `2` of the codomain of
+        ``φ``)
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: E = EllipticCurve(F, [-1, 0]); φ = E.isogeny(E(0, 0))
+            sage: φ̂, T = ProductIsogeny22._dual_2_isogeny(E, φ)
+            sage: R = E.random_point(); φ̂(φ(R)) == 2 * R, φ̂(T).is_zero()
+            (True, True)
+        """
+        from sage.schemes.elliptic_curves.weierstrass_morphism import (
+            WeierstrassIsomorphism)
+        from .abelian_surface import _sqrts
+        Eʼ = φ.codomain()
+
+        def sage_dual():
+            ψ = φ.dual()
+            return ψ, Eʼ.lift_x(-ψ.kernel_polynomial()[0])
+
+        if E.a1() or E.a3() or Eʼ.a1() or Eʼ.a3():
+            return sage_dual()
+        F = E.base_ring()
+        _, a2, _, a4, _ = E.a_invariants()
+        x0 = -φ.kernel_polynomial()[0]
+        # x^3 + a2 x^2 + a4 x + a6 = (x - x0)(x^2 + s x + t)
+        s = a2 + x0
+        t = a4 + x0 * s
+        sq = _sqrts(s * s - 4 * t)
+        if not sq:
+            return sage_dual()
+        Tʼ = φ(E.point([(-s + sq[0]) / 2, F.zero(), F.one()], check=False))
+        ψ = Eʼ.isogeny(Tʼ)
+        Rs = [AbelianSurfaceIsogeny22._ec_random_point(E) for _ in range(3)]
+        ur = AbelianSurfaceIsogeny22._ec_isomorphism_from_images(
+            ψ.codomain(), E, [ψ(φ(R)) for R in Rs], [2 * R for R in Rs])
+        if ur is None:
+            return sage_dual()
+        u, r = ur
+        γ = WeierstrassIsomorphism(ψ.codomain(), (1 / u, -r / u ** 2, 0, 0),
+                                   E)
+        return γ * ψ, Tʼ
 
 class AntiIsometryIsogeny(AbelianSurfaceIsogeny22):
     r"""
@@ -1591,6 +2074,644 @@ class AntiIsometryIsogeny(AbelianSurfaceIsogeny22):
             True
         """
         return self
+
+
+class AbelianSurfaceIsogeny33(AbelianSurfaceHom):
+    r"""
+    A `(3,3)`-isogeny of principally polarised abelian surfaces, given by an
+    explicit map on points.
+
+    This is the base class of the kinds :class:`JacobianIsogeny33`,
+    :class:`SplittingIsogeny33`, :class:`GluingIsogeny33`,
+    :class:`ProductIsogeny33` and :class:`AntiIsometryIsogeny33`. Instances
+    are created by the ``isogeny33`` methods of :class:`AbelianSurface` and
+    the methods for each kind.
+
+    INPUT:
+
+    - ``domain``, ``codomain`` -- :class:`AbelianSurface`
+
+    - ``kernel_gens`` -- tuple; a pair of points of ``domain`` generating the
+      kernel
+
+    - ``map`` -- function from points of ``domain`` to points of ``codomain``
+
+    EXAMPLES::
+
+        sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+        sage: x = polygen(F)
+        sage: J = HyperellipticJacobian_g2_generic(x^6 + 1)
+        sage: J = J.transform_to_quintic().codomain()
+        sage: φ = J.isogeny33(J.max_iso_33_subgroup_gens()[0])
+        sage: isinstance(φ, AbelianSurfaceIsogeny33), φ.factors() == [φ]
+        (True, True)
+
+    TESTS::
+
+        sage: φ.degree(), φ.reduced_degree(), len(φ.kernel_gens())
+        (9, 3, 2)
+    """
+
+    def __init__(
+        self,
+        domain: AbelianSurface,
+        codomain: AbelianSurface,
+        kernel_gens: KernelGens,
+        map: PointMap
+    ):
+        r"""
+        Initialise ``self``.
+
+        See :class:`AbelianSurfaceIsogeny33` for the input.
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: φ = AbelianSurfaceIsogeny33(J, J, (), lambda D: 3 * D)
+            sage: D = J.random_element()
+            sage: φ(D) == 3 * D
+            True
+
+        TESTS::
+
+            sage: φ.reduced_degree()
+            3
+        """
+        super().__init__(domain, codomain, 3, kernel_gens)
+        self._map: PointMap = map
+
+    def _call_(self, P: SurfacePoint) -> SurfacePoint:
+        r"""
+        Return the image of ``P`` under ``self``.
+
+        This is used by ``self(P)``, through Sage's ``Map.__call__``.
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^5 - x)
+            sage: φ = AbelianSurfaceIsogeny33(J, J, (), lambda D: -D)
+            sage: D = J.random_element()
+            sage: φ._call_(D) == -D
+            True
+
+        TESTS::
+
+            sage: φ._call_(J()) == J()
+            True
+        """
+        return self._map(P)
+
+    @cached_method
+    def dual(self) -> AbelianSurfaceHom:
+        r"""
+        Return the dual isogeny `\hat\varphi` of ``self``, with
+        `\hat\varphi \circ \varphi = [3]`.
+
+        Its kernel is `\varphi(\mathcal{A}[3])`, generated by the images of
+        a basis of the rational `3`-torsion (see
+        :meth:`_rational_dual_kernel`) unless the constructor saved
+        generators in ``_dual_ingredients['kernel']``. Then `\hat\varphi =
+        \iota \circ \psi`, where `\psi` is the `(3,3)`-isogeny from the
+        codomain with that kernel and `\iota` is the isomorphism from the
+        codomain of `\psi` to the domain of ``self`` (see ``isomorphisms``)
+        with `\iota(\psi(\varphi(P))) = 3P` on random points `P`. The
+        subclasses :class:`SplittingIsogeny33`, :class:`GluingIsogeny33`,
+        :class:`ProductIsogeny33` and :class:`AntiIsometryIsogeny33` compute
+        their duals directly.
+
+        OUTPUT: an :class:`AbelianSurfaceHom` of reduced degree `3`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^6 + 1)
+            sage: J = J.transform_to_quintic().codomain()
+            sage: φ = next(φ for φ in (J.isogeny33(K) for K in
+            ....:     J.max_iso_33_subgroup_gens())
+            ....:     if isinstance(φ, JacobianIsogeny33))
+            sage: φ̂ = φ.dual(); φ̂.domain() is φ.codomain()
+            True
+            sage: D = J.random_element(); φ̂(φ(D)) == 3 * D
+            True
+            sage: E = φ.codomain().random_element(); φ(φ̂(E)) == 3 * E
+            True
+
+        TESTS::
+
+            sage: φ̂.dual() is φ
+            True
+            sage: AbelianSurfaceIsogeny33(J, J, (), lambda D: 3 * D).dual()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: the images of the rational 3-torsion do not
+            generate the kernel of the dual
+        """
+        Kʼ = self._dual_ingredients.get('kernel')
+        if Kʼ is None:
+            Kʼ = self._rational_dual_kernel()
+        return self._dual_from_kernel(Kʼ)
+
+    def _rational_dual_kernel(self) -> KernelGens:
+        r"""
+        Return generators of `\varphi(\mathcal{A}[3])` among the images of a
+        basis of the `3`-torsion of the domain.
+
+        This is used by :meth:`dual`.
+
+        OUTPUT: a pair of points of the codomain
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^6 + 1)
+            sage: J = J.transform_to_quintic().codomain()
+            sage: φ = J.isogeny33(J.max_iso_33_subgroup_gens()[0])
+            sage: G, H = φ._rational_dual_kernel()
+            sage: 3 * G == 3 * H == φ.codomain()() and G not in (H, 2 * H)
+            True
+
+        TESTS::
+
+            sage: J5 = HyperellipticJacobian_g2_generic(x^5 + x + 3)
+            sage: AbelianSurfaceIsogeny33(J5, J5, (), lambda D: D
+            ....:                         )._rational_dual_kernel()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: the 3-torsion of the domain is not rational
+        """
+        A, B = self.domain(), self.codomain()
+        try:
+            basis = A.torsion_basis(3)
+        except ValueError:
+            raise NotImplementedError("the 3-torsion of the domain is not "
+                                      "rational") from None
+        zero = B()
+        images = []
+        for T in basis:
+            Q = self(T)
+            if Q == zero or any(Q in (R, 2 * R) for R in images):
+                continue
+            images.append(Q)
+            if len(images) == 2:
+                return tuple(images)
+        raise NotImplementedError("the images of the rational 3-torsion do "
+                                  "not generate the kernel of the dual")
+
+    def _dual_from_kernel(self, kernel_gens: KernelGens) -> AbelianSurfaceHom:
+        r"""
+        Return the dual isogeny of ``self``, given generators of its kernel.
+
+        This is used by :meth:`dual`; see there for the algorithm.
+
+        INPUT:
+
+        - ``kernel_gens`` -- tuple; a pair of points of the codomain
+          generating `\varphi(\mathcal{A}[3])`
+
+        OUTPUT: an :class:`AbelianSurfaceHom` of reduced degree `3`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^6 + 1)
+            sage: J = J.transform_to_quintic().codomain()
+            sage: φ = J.isogeny33(J.max_iso_33_subgroup_gens()[0])
+            sage: φ̂ = φ._dual_from_kernel(φ._rational_dual_kernel())
+            sage: D = J.random_element(); φ̂(φ(D)) == 3 * D
+            True
+
+        TESTS::
+
+            sage: φ̂.dual() is φ
+            True
+        """
+        A, B = self.domain(), self.codomain()
+        ψ = B.isogeny33(kernel_gens)
+        C = ψ.codomain()
+        F, L = A.base_ring(), C.base_ring()
+        AL = A if L is F else A.change_ring(L)
+        Ps = [A.random_element() for _ in range(2)]
+        images = [ψ(self(P)) for P in Ps]
+        targets = [3 * P if AL is A else AL.base_change_point(3 * P)
+                   for P in Ps]
+        for ι in C.isomorphisms(AL):
+            if all(ι(Q) == T for Q, T in zip(images, targets)):
+                break
+        else:
+            raise RuntimeError("no isomorphism to the domain composes to [3]")
+        if AL is not A:
+            # descend the images to the base field of the domain
+            ι = AbelianSurfaceIsomorphism._base_change(AL, A) * ι
+        φ̂ = ψ.post_compose(ι, kernel_gens)
+        φ̂.dual.set_cache(self)
+        return φ̂
+
+
+class JacobianIsogeny33(AbelianSurfaceIsogeny33):
+    r"""
+    A `(3,3)`-isogeny between Jacobians of genus-2 curves.
+
+    Created by :meth:`HyperellipticJacobian_g2_generic.jacobian33`; see
+    :class:`AbelianSurfaceIsogeny33` for the input.
+
+    EXAMPLES::
+
+        sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+        sage: x = polygen(F)
+        sage: J = HyperellipticJacobian_g2_generic(x^6 + 1)
+        sage: J = J.transform_to_quintic().codomain()
+        sage: φ = next(φ for φ in (J.isogeny33(K) for K in
+        ....:     J.max_iso_33_subgroup_gens())
+        ....:     if isinstance(φ, JacobianIsogeny33))
+        sage: φ.codomain()
+        Jacobian of Hyperelliptic Curve over Finite Field in ω of size 47^2
+        defined by y^2 = ...
+
+    TESTS::
+
+        sage: isinstance(φ, AbelianSurfaceIsogeny33)
+        True
+    """
+
+    def rational_representation(self) -> tuple:
+        r"""
+        Return the rational representation `(n_1, n_0, m_1, m_0)` of
+        ``self``.
+
+        The image of `[P - \infty]`, for a point `P = (x, y)` of the domain
+        curve `y^2 = f(x)`, is
+
+        .. MATH::
+
+            \langle X^2 + (n_1(x)/f(x))X + n_0(x)/f(x),
+            (m_1(x)X + m_0(x))/y^3 \rangle.
+
+        The degrees of `n_1, n_0, m_1, m_0` are at most `5, 5, 8, 8`. They
+        can be smaller: on `y^2 = x^6 + 1` over `\GF{47^2}`, 4 of the 40
+        kernels of :meth:`max_iso_33_subgroup_gens` give degrees `4, 3, 8,
+        7`.
+
+        OUTPUT: a tuple of four polynomials
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = HyperellipticJacobian_g2_generic(x^6 + 1)
+            sage: J = J.transform_to_quintic().codomain()
+            sage: φ = next(φ for φ in (J.isogeny33(K) for K in
+            ....:     J.max_iso_33_subgroup_gens())
+            ....:     if isinstance(φ, JacobianIsogeny33))
+            sage: n1, n0, m1, m0 = φ.rational_representation()
+            sage: [p.degree() <= d
+            ....:  for p, d in ((n1, 5), (n0, 5), (m1, 8), (m0, 8))]
+            [True, True, True, True]
+
+        The image of a point::
+
+            sage: f = J.polynomial()
+            sage: x0 = next(a for a in F if f(a) and f(a).is_square())
+            sage: y0 = f(x0).sqrt(); X = polygen(F)
+            sage: φ(J(x - x0, y0)) == φ.codomain()(
+            ....:     X^2 + n1(x0)/f(x0)*X + n0(x0)/f(x0),
+            ....:     (m1(x0)*X + m0(x0)) * y0 / f(x0)^2)
+            True
+
+        TESTS::
+
+            sage: all(p.parent() is f.parent() for p in (n1, n0, m1, m0))
+            True
+        """
+        R = self.domain().polynomial().parent()
+        return tuple(R(list(c)) for c in self._rep[1:])
+
+
+class SplittingIsogeny33(AbelianSurfaceIsogeny33):
+    r"""
+    A `(3,3)`-isogeny from a Jacobian to a product of elliptic curves.
+
+    Created by :meth:`HyperellipticJacobian_g2_generic.split33`; see
+    :class:`AbelianSurfaceIsogeny33` for the input.
+
+    EXAMPLES::
+
+        sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+        sage: x = polygen(F)
+        sage: f = ((35 + 2*ω)*x^5 + (26 + 38*ω)*x^4 + (20 + 6*ω)*x^3
+        ....:      + (39 + 13*ω)*x^2 + (31 + 5*ω)*x + 46 + 6*ω)
+        sage: J = HyperellipticJacobian_g2_generic(f)
+        sage: φ = next(φ for φ in (J.isogeny33(K) for K in
+        ....:     J.max_iso_33_subgroup_gens())
+        ....:     if isinstance(φ, SplittingIsogeny33))
+        sage: φ.codomain()
+        The Cartesian product of (Elliptic Curve defined by ...)
+
+    TESTS::
+
+        sage: isinstance(φ, AbelianSurfaceIsogeny33)
+        True
+    """
+
+    @cached_method
+    def dual(self) -> GluingIsogeny33:
+        r"""
+        Return the dual isogeny `\hat\varphi = \psi_1^* + \psi_2^*` of
+        ``self``, where `\psi_1, \psi_2` are the covers of
+        :meth:`HyperellipticJacobian_g2_generic.split33`.
+
+        The pullbacks are found as in
+        :meth:`HyperellipticJacobian_g2_generic._split33_pullback`, with no
+        new isogeny computation. The kernel `\varphi(\mathcal{A}[3])` is
+        found among the pairs of points of order `3` of the factors if they
+        are rational, and is otherwise not given.
+
+        OUTPUT: a :class:`GluingIsogeny33`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: f = ((35 + 2*ω)*x^5 + (26 + 38*ω)*x^4 + (20 + 6*ω)*x^3
+            ....:      + (39 + 13*ω)*x^2 + (31 + 5*ω)*x + 46 + 6*ω)
+            sage: J = HyperellipticJacobian_g2_generic(f)
+            sage: φ = next(φ for φ in (J.isogeny33(K) for K in
+            ....:     J.max_iso_33_subgroup_gens())
+            ....:     if isinstance(φ, SplittingIsogeny33))
+            sage: φ̂ = φ.dual(); type(φ̂).__name__
+            'GluingIsogeny33'
+            sage: D = J.random_element(); φ̂(φ(D)) == 3 * D
+            True
+            sage: P = φ.codomain().random_element(); φ(φ̂(P)) == 3 * P
+            True
+
+        TESTS::
+
+            sage: φ̂.dual() is φ
+            True
+            sage: [φ̂(G) == J() for G in φ̂.kernel_gens()]
+            [True, True]
+        """
+        A, B = self.domain(), self.codomain()
+        fac1, fac2 = self._dual_ingredients['factors']
+
+        def Φ(P: SurfacePoint) -> SurfacePoint:
+            return (A._split33_pullback_any(fac1, P[0])
+                    + A._split33_pullback_any(fac2, P[1]))
+
+        # the kernel {(Q, R) : ψ1*(Q) + ψ2*(R) = 0} in E1[3] x E2[3]
+        T1 = B._rational_3_torsion(B.E1)
+        T2 = B._rational_3_torsion(B.E2)
+        Kʼ = []
+        if len(T1) == 8 and len(T2) == 8:
+            images = {}
+            for R in T2:
+                images.setdefault(A._split33_pullback_any(fac2, R),
+                                  []).append(R)
+            for Q in T1:
+                for R in images.get(-A._split33_pullback_any(fac1, Q), []):
+                    G = B(Q, R)
+                    if all(G not in (H, 2 * H) for H in Kʼ):
+                        Kʼ.append(G)
+                if len(Kʼ) == 2:
+                    break
+        χ = GluingIsogeny33(B, A, tuple(Kʼ), Φ)
+        χ.dual.set_cache(self)
+        return χ
+
+
+class GluingIsogeny33(AbelianSurfaceIsogeny33):
+    r"""
+    A `(3,3)`-isogeny from a product of elliptic curves to a Jacobian.
+
+    Created by :meth:`EllipticProduct.gluing33`; see
+    :class:`AbelianSurfaceIsogeny33` for the input.
+
+    EXAMPLES::
+
+        sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+        sage: E = EllipticCurve(F, [1, 0])
+        sage: A = EllipticProduct(E, E)
+        sage: K = next(K for K in A.max_iso_33_subgroup_gens()
+        ....:          if A._classify_kernel33(K)[0] == 'gluing')
+        sage: type(A.gluing33(K)).__name__
+        'GluingIsogeny33'
+
+    TESTS::
+
+        sage: isinstance(A.isogeny33(K), GluingIsogeny33)
+        True
+    """
+
+    @cached_method
+    def dual(self) -> SplittingIsogeny33:
+        r"""
+        Return the dual isogeny of ``self``.
+
+        If the constructor :meth:`EllipticProduct.gluing33` kept the covers
+        `\psi_i: \mathcal{C} \to \mathcal{E}_i` of the codomain curve, the
+        dual is `(\psi_{1,*}, \psi_{2,*})` (see
+        :meth:`EllipticProduct._glue33_dual`). Otherwise it certified its
+        result by a splitting `\phi` of the codomain, onto
+        `\mathcal{E}_1' \times \mathcal{E}_2'`, and isomorphisms `j_i:
+        \mathcal{E}_i \to \mathcal{E}_i'`. The dual is then `\phi` followed
+        by `j_1^{-1} \times j_2^{-1}`.
+
+        OUTPUT: a :class:`SplittingIsogeny33`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: E = EllipticCurve(F, [1, 0])
+            sage: A = EllipticProduct(E, E)
+            sage: K = next(K for K in A.max_iso_33_subgroup_gens()
+            ....:          if A._classify_kernel33(K)[0] == 'gluing')
+            sage: φ = A.gluing33(K); φ̂ = φ.dual()
+            sage: P = A.random_element(); φ̂(φ(P)) == 3 * P
+            True
+            sage: D = φ.codomain().random_element(); φ(φ̂(D)) == 3 * D
+            True
+
+        TESTS::
+
+            sage: φ̂.dual() is φ
+            True
+            sage: [φ̂(G) == A() for G in φ̂.kernel_gens()]
+            [True, True]
+
+        The dual of a gluing certified by a splitting::
+
+            sage: γ = A._fourth_branch_point33(A._theta_section33(K))
+            sage: ψ = A._glue33_by_candidates(K, γ); ψ̂ = ψ.dual()
+            sage: ψ̂(ψ(P)) == 3 * P, ψ̂.dual() is ψ
+            (True, True)
+        """
+        A, B = self.domain(), self.codomain()
+        if 'covers' in self._dual_ingredients:
+            return A._glue33_dual(self)
+        φ, (u1, r1, ia), (u2, r2, ib) = self._dual_ingredients['splitting']
+        j1_inv = A._ec_map33(A.E1, ~u1, -r1 / (u1 * u1))
+        j2_inv = A._ec_map33(A.E2, ~u2, -r2 / (u2 * u2))
+
+        def φ̂(D: SurfacePoint) -> SurfacePoint:
+            P = φ(D)
+            return A(j1_inv(P[ia]), j2_inv(P[ib]))
+
+        χ = SplittingIsogeny33(B, A, φ.kernel_gens(), φ̂)
+        χ.dual.set_cache(self)
+        return χ
+
+
+class ProductIsogeny33(AbelianSurfaceIsogeny33):
+    r"""
+    A product `\phi_1 \times \phi_2` of `3`-isogenies of elliptic curves.
+
+    Created by :meth:`EllipticProduct.product33`; see
+    :class:`AbelianSurfaceIsogeny33` for the input.
+
+    EXAMPLES::
+
+        sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+        sage: E = EllipticCurve(F, [1, 0])
+        sage: A = EllipticProduct(E, E)
+        sage: type(A.product33(A.max_iso_33_subgroup_gens()[0])).__name__
+        'ProductIsogeny33'
+
+    TESTS::
+
+        sage: isinstance(A.isogeny33(A.max_iso_33_subgroup_gens()[0]),
+        ....:            ProductIsogeny33)
+        True
+    """
+
+    @cached_method
+    def dual(self) -> ProductIsogeny33:
+        r"""
+        Return the dual isogeny `\hat\phi_1 \times \hat\phi_2` of ``self``.
+
+        The `3`-isogenies `\phi_i` are saved by
+        :meth:`EllipticProduct.product33`, and their duals are computed by
+        Sage. The kernel is generated by `(T_1, O)` and `(O, T_2)`, with
+        `T_i` a generator of `\ker \hat\phi_i` read off its kernel
+        polynomial, if both are rational.
+
+        OUTPUT: a :class:`ProductIsogeny33`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: E = EllipticCurve(F, [1, 0])
+            sage: A = EllipticProduct(E, E)
+            sage: φ = A.product33(A.max_iso_33_subgroup_gens()[0])
+            sage: φ̂ = φ.dual(); type(φ̂).__name__
+            'ProductIsogeny33'
+            sage: P = A.random_element(); φ̂(φ(P)) == 3 * P
+            True
+            sage: Q = φ.codomain().random_element(); φ(φ̂(Q)) == 3 * Q
+            True
+
+        TESTS::
+
+            sage: φ̂.dual() is φ
+            True
+            sage: [φ̂(G) == A() for G in φ̂.kernel_gens()]
+            [True, True]
+        """
+        A, B = self.domain(), self.codomain()
+        φ1, φ2 = self._dual_ingredients['isogenies']
+        φ̂1, φ̂2 = φ1.dual(), φ2.dual()
+
+        def φ̂(P: SurfacePoint) -> SurfacePoint:
+            return A(φ̂1(P[0]), φ̂2(P[1]))
+
+        gens = []
+        for E, ψ in ((B.E1, φ̂1), (B.E2, φ̂2)):
+            h = ψ.kernel_polynomial()
+            x0 = -h[0] / h[1]
+            gens.append(E.lift_x(x0) if E.is_x_coord(x0) else None)
+        Kʼ = (() if None in gens else
+              (B(gens[0], B.E2(0)), B(B.E1(0), gens[1])))
+        χ = ProductIsogeny33(B, A, Kʼ, φ̂)
+        χ._dual_ingredients['isogenies'] = (φ̂1, φ̂2)
+        χ.dual.set_cache(self)
+        return χ
+
+
+class AntiIsometryIsogeny33(AbelianSurfaceIsogeny33):
+    r"""
+    The `(3,3)`-endomorphism `(Q, R) \mapsto (Q + \hat\psi(R), R -
+    \psi(Q))` of `\mathcal{E}_1 \times \mathcal{E}_2`, for a `2`-isogeny
+    `\psi: \mathcal{E}_1 \to \mathcal{E}_2`.
+
+    Its kernel is the graph of `\psi` on `\mathcal{E}_1[3]`. Created by
+    :meth:`EllipticProduct.anti_isometry33`; see
+    :class:`AbelianSurfaceIsogeny33` for the input.
+
+    EXAMPLES::
+
+        sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+        sage: E = EllipticCurve(F, [1, 0])
+        sage: A = EllipticProduct(E, E)
+        sage: K = next(K for K in A.max_iso_33_subgroup_gens()
+        ....:          if A._classify_kernel33(K)[0] == 'anti_isometry')
+        sage: φ = A.anti_isometry33(K)
+        sage: type(φ).__name__, φ.codomain() is A
+        ('AntiIsometryIsogeny33', True)
+
+    TESTS::
+
+        sage: [φ(G) == A() for G in K]
+        [True, True]
+    """
+
+    @cached_method
+    def dual(self) -> AntiIsometryIsogeny33:
+        r"""
+        Return the dual isogeny of ``self``.
+
+        In matrix form ``self`` is `M = \begin{pmatrix} 1 & \hat\psi \\
+        -\psi & 1 \end{pmatrix}`, and its dual `M^\dagger = \begin{pmatrix}
+        1 & -\hat\psi \\ \psi & 1 \end{pmatrix}` is the same map for
+        `-\psi`. Its kernel is the graph of `-\psi` on `\mathcal{E}_1[3]`.
+
+        OUTPUT: an :class:`AntiIsometryIsogeny33`
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((47, 2), modulus=x^2 + 1)
+            sage: E = EllipticCurve(F, [1, 0])
+            sage: A = EllipticProduct(E, E)
+            sage: K = next(K for K in A.max_iso_33_subgroup_gens()
+            ....:          if A._classify_kernel33(K)[0] == 'anti_isometry')
+            sage: φ = A.anti_isometry33(K); φ̂ = φ.dual()
+            sage: P = A.random_element(); φ̂(φ(P)) == 3 * P == φ(φ̂(P))
+            True
+
+        TESTS::
+
+            sage: φ̂.dual() is φ
+            True
+            sage: [φ̂(G) == A() for G in φ̂.kernel_gens()]
+            [True, True]
+        """
+        A = self.domain()
+        ψ, ψ̂ = self._dual_ingredients['graph']
+
+        def φ̂(P: SurfacePoint) -> SurfacePoint:
+            Q, R = P
+            return A(Q - ψ̂(R), R + ψ(Q))
+
+        Kʼ = tuple(A(G[0], -ψ(G[0])) for G in self._kernel_gens)
+        χ = AntiIsometryIsogeny33(A, A, Kʼ, φ̂)
+        χ._dual_ingredients['graph'] = (lambda Q: -ψ(Q), lambda R: -ψ̂(R))
+        χ.dual.set_cache(self)
+        return χ
 
 
 class AbelianSurfaceIsomorphism(AbelianSurfaceHom):

@@ -1,1 +1,9 @@
+# Private notes.
 notes/
+
+# Python bytecode.
+__pycache__/
+
+# Port of unlicensed upstream code (see THIRD_PARTY_NOTICES.txt): not
+# distributed.
+abelian_surface/benchmark/compare33/dk_kummer33.py

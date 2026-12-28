@@ -15,6 +15,17 @@ Usage::
 - ``candidates``: side-2 candidates tried (default 12).
 - Example: ``sage tests/klpt2_ltz/t_opt2.py 2305843009213693967 7 6 8 12 28``.
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import sys
 import time
 from sage.all import *

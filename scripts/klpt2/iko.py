@@ -33,7 +33,8 @@ REFERENCES:
 AUTHORS:
 
 - Jamie Low Jiaqi (2026): initial version, based on the proof-of-concept
-  implementation of [CDKLPT2025]_
+  implementation of [CDKLPT2025]_ (https://github.com/KLPT2/KLPT2, MIT
+  licence, reproduced in the header of this file)
 """
 
 # ****************************************************************************
@@ -44,6 +45,33 @@ AUTHORS:
 # the Free Software Foundation, either version 2 of the License, or
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
+# ****************************************************************************
+#
+# Parts of this file are adapted from the proof-of-concept code at
+# https://github.com/KLPT2/KLPT2, which is distributed under the following
+# licence:
+#
+# MIT License
+#
+# Copyright (c) 2024 KLPT2
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 # ****************************************************************************
 
 from __future__ import annotations
@@ -1166,7 +1194,7 @@ class IKO(SageObject):
         """
         a, P, Q, e = self._torsion_basis(ℓ)
         N = Integer(ℓ) ** a
-        if isinstance(R, EllipticProduct.Element):
+        if isinstance(R, ProductPoint):
             return vector(Zmod(N), list(self._coordinates(R[0], ℓ))
                           + list(self._coordinates(R[1], ℓ)))
 

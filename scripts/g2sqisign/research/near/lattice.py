@@ -11,6 +11,17 @@ Usage::
 
 - ``p``: prime, read by ``near.py`` (default 5·2²⁴⁸ − 1).
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import time
 from sage.all import ZZ, set_random_seed
 from near import iko, K, I2, walk, IKO  # noqa: E402

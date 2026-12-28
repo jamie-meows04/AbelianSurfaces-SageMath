@@ -20,6 +20,14 @@ key pairs) and checks solutions, and :meth:`SPC.connections` is the
 exhaustive search for all solutions of a given degree, i.e., the generic
 attack.
 
+SPC-Sign is a signature scheme on SPC: the public key is `\mu`, the secret
+key a connection `\varphi` of degree `2^n`, and a signature is a
+non-interactive zero-knowledge proof of knowledge of `\varphi` bound to the
+message. :class:`Statement` writes `\varphi^* \mu \varphi = 2^n \mu_0` as
+`6` integer quadratic equations in `16` small integer unknowns, and
+:class:`SPCSign` gives key generation, signing and verification, with the
+proof (VOLE-in-the-head over `\ZZ`) from ``spcsign.zk_int.IntSign``.
+
 Write `\gamma = (v_1 \mid v_2)` with columns `v_i \in \mathcal{O}_0^2`, a
 `\ZZ`-lattice of rank `8`, and `Q_\mu(v) = v^* \mu v`. Then `\gamma` is a
 connection of degree `N` if and only if `Q_\mu(v_1) = N s_0`, `Q_\mu(v_2) =
@@ -37,7 +45,26 @@ EXAMPLES::
     True
     sage: any(spc.is_connection(γ, μ) for γ in spc.connections(μ, 2 ** 4))
     True
+
+Sign and verify::
+
+    sage: S = SPCSign(spc, N=16)
+    sage: μ, φ = S.keygen()
+    sage: σ = S.sign(b'hello', μ, φ)
+    sage: S.verify(b'hello', μ, σ), S.verify(b'bye', μ, σ)
+    (True, False)
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 from __future__ import annotations
 
 from functools import cached_property
@@ -497,3 +524,383 @@ class SPC(SageObject):
         if stats is not None:
             stats['tried'] = tried
         return out
+
+
+class Statement(SageObject):
+    r"""
+    The integer quadratic system of an SPC public key.
+
+    Let `E_1, \ldots, E_{16}` be a basis of `\mathrm{M}_2(\mathcal{O}_0)`
+    over `\ZZ` that is LLL-reduced for the quadratic form `Q(X) =
+    \mathrm{trd}\,\mathrm{tr}(X^* \mu X)`. Every connection of degree `2^n`
+    has `Q(\varphi) = 2^n\, \mathrm{trd}\,\mathrm{tr}(\mu_0)`, so its
+    coordinates `w` in this basis are small (about `2^{n/2} / p^{1/4}`). The
+    `6` integer coordinates of `\varphi^* \mu \varphi - 2^n \mu_0` (two
+    diagonal entries and the `4` coordinates of the off-diagonal entry) are
+    quadratic forms in `w`:
+
+    .. MATH::
+
+        f_j(w) = \sum_{i \le l} C_{j,(i,l)}\, w_i w_l = t_j,
+        \qquad j = 1, \ldots, 6 .
+
+    Any integer solution `w` is a connection of degree exactly `2^n`.
+
+    INPUT:
+
+    - ``spc`` -- an :class:`SPC` instance
+
+    - ``μ`` -- principal polarisation (the public key)
+
+    ATTRIBUTES:
+
+    - ``E`` -- the reduced basis, a list of `16` matrices
+
+    - ``T``, ``Tinv`` -- the change of basis from the standard basis
+      (entry by entry, in the basis of `\mathcal{O}_0`) to ``E`` and its
+      inverse
+
+    - ``target`` -- the list `(t_1, \ldots, t_6)`, coordinates of
+      `2^n \mu_0`
+
+    - ``pairs`` -- the index pairs `(i, l)` with `i \le l`
+
+    - ``C`` -- list of `6` dictionaries ``{(i, l): C_{j,(i,l)}}`` (non-zero
+      coefficients only)
+
+    EXAMPLES::
+
+        sage: set_random_seed(1)
+        sage: iko = IKO(103)
+        sage: spc = SPC(iko, 4, base=iko.I2)
+        sage: μ, φ = spc.keygen()
+        sage: st = Statement(spc, μ); st
+        SPC-Sign statement with 16 unknowns and 6 equations, p = 103, n = 4
+        sage: w = st.x_of(φ)
+        sage: st.check_integer(w)
+        True
+        sage: st.target
+        [16, 16, 0, 0, 0, 0]
+    """
+
+    def __init__(self, spc: SPC, μ: Mat):
+        r"""
+        Initialise ``self``.
+
+        See :class:`Statement` for the input.
+
+        TESTS::
+
+            sage: set_random_seed(2)
+            sage: spc = SPC(IKO(103), 4)
+            sage: μ, φ = spc.keygen()
+            sage: st = Statement(spc, μ)
+            sage: len(st.E), len(st.C), len(st.pairs)
+            (16, 6, 136)
+            sage: sum(st.E[k] * c for k, c in enumerate(st.x_of(φ))) == φ
+            True
+        """
+        iko = spc.iko
+        self.iko, self.spc, self.μ = iko, spc, μ
+        Z = iko.Hp(0)
+        E = []
+        for pos in range(4):
+            for b in iko.O0.basis():
+                ent = [Z] * 4
+                ent[pos] = b
+                E.append(iko.matrix(*ent))
+        G16 = matrix(ZZ, 16, 16, [(IKO.CT(X) * μ * Y).trace().reduced_trace()
+                                  for X in E for Y in E])
+        self.T = G16.LLL_gram().T
+        self.Tinv = self.T.inverse()
+        self.E = [sum(int(self.T[r, c]) * E[c] for c in range(16))
+                  for r in range(16)]
+        self.target = self.coords(2 ** spc.n * spc.base)
+        f = [self.coords(IKO.CT(X) * μ * X) for X in self.E]
+        self.pairs = [(i, l) for i in range(16) for l in range(i, 16)]
+        self.C = [dict() for _ in range(6)]
+        for (i, l) in self.pairs:
+            if i == l:
+                v = f[i]
+            else:
+                X, Y = self.E[i], self.E[l]
+                v = [a - b - c for a, b, c in
+                     zip(self.coords(IKO.CT(X + Y) * μ * (X + Y)),
+                         f[i], f[l])]
+            for j in range(6):
+                if v[j]:
+                    self.C[j][(i, l)] = int(v[j])
+
+    def _repr_(self) -> str:
+        r"""
+        Return a string representation of ``self``.
+
+        EXAMPLES::
+
+            sage: iko = IKO(103)
+            sage: Statement(SPC(iko, 4, base=iko.I2), iko.I2)
+            SPC-Sign statement with 16 unknowns and 6 equations, p = 103, n = 4
+        """
+        return (f"SPC-Sign statement with 16 unknowns and 6 equations, "
+                f"p = {self.iko.p}, n = {self.spc.n}")
+
+    def coords(self, M: Mat) -> list[int]:
+        r"""
+        Return the `6` integer coordinates of a Hermitian matrix ``M`` in
+        `\mathrm{M}_2(\mathcal{O}_0)`.
+
+        These are the two diagonal entries, then the coordinates of the
+        top-right entry in the basis of `\mathcal{O}_0`.
+
+        EXAMPLES::
+
+            sage: iko = IKO(103)
+            sage: st = Statement(SPC(iko, 4, base=iko.I2), iko.I2)
+            sage: st.coords(3 * iko.I2)
+            [3, 3, 0, 0, 0, 0]
+        """
+        c = self.iko.change_basis(M[0, 1])
+        return [int(M[0, 0]), int(M[1, 1])] + [int(x) for x in c]
+
+    def x_of(self, φ: Mat) -> list[int]:
+        r"""
+        Return the coordinates of ``φ`` in the reduced basis :attr:`E`.
+
+        INPUT:
+
+        - ``φ`` -- matrix in `\mathrm{M}_2(\mathcal{O}_0)`
+
+        OUTPUT: list of `16` integers
+
+        EXAMPLES::
+
+            sage: iko = IKO(103)
+            sage: st = Statement(SPC(iko, 4, base=iko.I2), iko.I2)
+            sage: w = st.x_of(iko.I2)
+            sage: sum(st.E[k] * c for k, c in enumerate(w)) == iko.I2
+            True
+
+        TESTS::
+
+            sage: Z = iko.Hp(0)
+            sage: st.x_of(iko.matrix(iko.Hp(1) / 3, Z, Z, iko.Hp(1)))
+            Traceback (most recent call last):
+            ...
+            ValueError: φ is not in M2(O0)
+        """
+        if not all(x in self.iko.O0 for x in φ.list()):
+            raise ValueError("φ is not in M2(O0)")
+        v = vector(ZZ, [c for x in φ.list()
+                        for c in self.iko.change_basis(x)])
+        return [int(c) for c in v * self.Tinv]
+
+    def check_integer(self, w: list) -> bool:
+        r"""
+        Return whether `f_j(w) = t_j` over `\ZZ` for `j = 1, \ldots, 6`.
+
+        INPUT:
+
+        - ``w`` -- list of `16` integers
+
+        OUTPUT: boolean
+
+        EXAMPLES::
+
+            sage: set_random_seed(1)
+            sage: iko = IKO(103)
+            sage: spc = SPC(iko, 4, base=iko.I2)
+            sage: μ, φ = spc.keygen()
+            sage: st = Statement(spc, μ)
+            sage: w = st.x_of(φ)
+            sage: st.check_integer(w)
+            True
+            sage: st.check_integer([w[0] + 1] + w[1:])
+            False
+        """
+        y = {(i, l): w[i] * w[l] for (i, l) in self.pairs}
+        return all(sum(c * y[k] for k, c in self.C[j].items())
+                   == self.target[j] for j in range(6))
+
+
+class SPCSign(SageObject):
+    r"""
+    The SPC-Sign signature scheme.
+
+    The public key is a vertex `\mu`, the secret key a connection `\varphi`
+    of degree `2^n` from the base `\mu_0` to `\mu`. A signature is a
+    Fiat--Shamir proof (VOLE-in-the-head over `\ZZ`, with grinding) that the
+    signer knows an integer solution of the :class:`Statement` of `\mu`.
+
+    INPUT:
+
+    - ``spc`` -- an :class:`SPC` instance (the public parameters)
+
+    - ``N`` -- (default: ``256``) parties per repetition, a power of `2`
+
+    - ``tau`` -- (default: ``None``) repetitions; if ``None``,
+      `\lceil (128 - \mathrm{grind}) / \log_2 N \rceil`
+
+    - ``grind`` -- (default: ``16``) grinding bits
+
+    EXAMPLES::
+
+        sage: set_random_seed(5)
+        sage: iko = IKO(103)
+        sage: S = SPCSign(SPC(iko, 4, base=iko.I2), N=16); S
+        SPC-Sign over A₀, p = 103, n = 4, N = 16, grind = 16
+        sage: μ, φ = S.keygen()
+        sage: σ = S.sign(b'msg', μ, φ)
+        sage: S.verify(b'msg', μ, σ)
+        True
+        sage: S.verify(b'msg', iko.I2, σ)
+        False
+    """
+
+    def __init__(self, spc: SPC, N: Int = 256, tau: Int | None = None,
+                 grind: Int = 16):
+        r"""
+        Initialise ``self``.
+
+        See :class:`SPCSign` for the input.
+
+        TESTS::
+
+            sage: iko = IKO(103)
+            sage: S = SPCSign(SPC(iko, 4, base=iko.I2), N=16)
+            sage: S.N, S.tau, S.grind
+            (16, None, 16)
+        """
+        self.spc, self.N, self.tau, self.grind = spc, int(N), tau, int(grind)
+        self._provers = {}
+
+    def _repr_(self) -> str:
+        r"""
+        Return a string representation of ``self``.
+
+        EXAMPLES::
+
+            sage: iko = IKO(103)
+            sage: SPCSign(SPC(iko, 4, base=iko.I2))
+            SPC-Sign over A₀, p = 103, n = 4, N = 256, grind = 16
+        """
+        return (f"SPC-Sign over A₀, p = {self.spc.iko.p}, n = {self.spc.n}, "
+                f"N = {self.N}, grind = {self.grind}")
+
+    def proof_system(self, μ: Mat):
+        r"""
+        Return the proof system (an ``IntSign`` instance) for the public
+        key ``μ``.
+
+        It is built once per key (the reduced basis and the check prime
+        depend on `\mu`) and cached.
+
+        EXAMPLES::
+
+            sage: iko = IKO(103)
+            sage: S = SPCSign(SPC(iko, 4, base=iko.I2), N=16)
+            sage: P = S.proof_system(iko.I2)
+            sage: P.st
+            SPC-Sign statement with 16 unknowns and 6 equations, p = 103, n = 4
+            sage: S.proof_system(iko.I2) is P
+            True
+        """
+        from spcsign.zk_int import IntSign
+        key = tuple(str(x) for x in μ.list())
+        if key not in self._provers:
+            self._provers[key] = IntSign(Statement(self.spc, μ), None,
+                                         self.N, self.tau, self.grind)
+        return self._provers[key]
+
+    def keygen(self) -> tuple[Mat, Mat]:
+        r"""
+        Return a key pair `(\mu, \varphi)`: the public key and the secret
+        connection.
+
+        This is :meth:`SPC.keygen`.
+
+        EXAMPLES::
+
+            sage: set_random_seed(6)
+            sage: iko = IKO(103)
+            sage: S = SPCSign(SPC(iko, 4, base=iko.I2))
+            sage: μ, φ = S.keygen()
+            sage: S.spc.is_connection(φ, μ)
+            True
+        """
+        return self.spc.keygen()
+
+    def sign(self, msg: bytes, μ: Mat, φ: Mat) -> dict:
+        r"""
+        Return a signature of ``msg`` under the key pair ``(μ, φ)``.
+
+        INPUT:
+
+        - ``msg`` -- bytes
+
+        - ``μ`` -- the public key
+
+        - ``φ`` -- the secret key, a connection of degree `2^n` to ``μ``
+
+        OUTPUT: dictionary (see ``IntSign.sign``)
+
+        EXAMPLES::
+
+            sage: set_random_seed(7)
+            sage: iko = IKO(103)
+            sage: S = SPCSign(SPC(iko, 4, base=iko.I2), N=16)
+            sage: μ, φ = S.keygen()
+            sage: σ = S.sign(b'msg', μ, φ)
+            sage: S.verify(b'msg', μ, σ)
+            True
+
+        TESTS::
+
+            sage: S.sign(b'msg', μ, 2 * φ)
+            Traceback (most recent call last):
+            ...
+            ValueError: φ is not a connection of degree 2^n to μ
+        """
+        P = self.proof_system(μ)
+        w = P.st.x_of(φ)
+        if not P.st.check_integer(w):
+            raise ValueError("φ is not a connection of degree 2^n to μ")
+        return P.sign(msg, w)
+
+    def verify(self, msg: bytes, μ: Mat, sig: dict) -> bool:
+        r"""
+        Return whether ``sig`` is a valid signature of ``msg`` for the
+        public key ``μ``.
+
+        EXAMPLES::
+
+            sage: set_random_seed(8)
+            sage: iko = IKO(103)
+            sage: S = SPCSign(SPC(iko, 4, base=iko.I2), N=16)
+            sage: μ, φ = S.keygen()
+            sage: σ = S.sign(b'msg', μ, φ)
+            sage: S.verify(b'msg', μ, σ), S.verify(b'other', μ, σ)
+            (True, False)
+        """
+        return self.proof_system(μ).verify(msg, sig)
+
+    def size_bits(self, μ: Mat, N: Int | None = None) -> Int:
+        r"""
+        Return the signature size in bits for the public key ``μ``, with a
+        seed tree for the opened seeds.
+
+        INPUT:
+
+        - ``μ`` -- the public key
+
+        - ``N`` -- (default: :attr:`N`) parties per repetition
+
+        EXAMPLES::
+
+            sage: set_random_seed(9)
+            sage: iko = IKO(103)
+            sage: S = SPCSign(SPC(iko, 4, base=iko.I2))
+            sage: μ, φ = S.keygen()
+            sage: S.size_bits(μ) > S.size_bits(μ, 2 ** 12) > 0
+            True
+        """
+        return self.proof_system(μ).size_bits(N)

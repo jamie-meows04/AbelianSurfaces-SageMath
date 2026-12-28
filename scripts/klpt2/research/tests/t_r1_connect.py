@@ -16,6 +16,17 @@ Usage::
 - ``ell``: 2 (default) or 3.
 - ``cross``: pass the word ``cross`` for the different-chi check.
 """
+
+# ****************************************************************************
+#       Copyright (C) 2026 Jamie Low Jiaqi <m230143@e.ntu.edu.sg>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 2 of the License, or
+# (at your option) any later version.
+#                  https://www.gnu.org/licenses/
+# ****************************************************************************
+
 import sys
 import time
 from itertools import islice
