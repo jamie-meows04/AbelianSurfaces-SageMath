@@ -26,7 +26,7 @@ non-interactive zero-knowledge proof of knowledge of `\varphi` bound to the
 message. :class:`Statement` writes `\varphi^* \mu \varphi = 2^n \mu_0` as
 `6` integer quadratic equations in `16` small integer unknowns, and
 :class:`SPCSign` gives key generation, signing and verification, with the
-proof (VOLE-in-the-head over `\ZZ`) from ``spcsign.zk_int.IntSign``.
+proof (VOLE-in-the-head over `\ZZ`) from ``spcsign.voleith_z.IntSign``.
 
 Write `\gamma = (v_1 \mid v_2)` with columns `v_i \in \mathcal{O}_0^2`, a
 `\ZZ`-lattice of rank `8`, and `Q_\mu(v) = v^* \mu v`. Then `\gamma` is a
@@ -231,12 +231,23 @@ class SPC(SageObject):
         iko = self.iko
         swap = iko.matrix(0, 1, 1, 0)
         u = iko.I2
+        T, Tinv, B = self._order_lll
         for _ in range(max_steps):
             s, r, _, t = μ.list()
             if t < s:
                 u, μ = u * swap, swap * μ * swap
                 continue
-            α = self._closest(-r / s)
+            # α: an element of O0 closest to x = -r/s for the reduced norm
+            x = -r / s
+            y0 = vector(ZZ, [c.round()
+                             for c in vector(iko.change_basis(x)) * Tinv])
+            α, best_n = None, None
+            for d in cartesian_product_iterator([(-1, 0, 1)] * 4):
+                c = (y0 + vector(ZZ, d)) * T
+                β = sum(ZZ(ci) * b for ci, b in zip(c, B))
+                nβ = (x - β).reduced_norm()
+                if α is None or nβ < best_n:
+                    α, best_n = β, nβ
             if not α or (r + s * α).reduced_norm() >= r.reduced_norm():
                 break
             φ = iko.matrix(1, α, 0, 1)
@@ -247,33 +258,6 @@ class SPC(SageObject):
         u.set_immutable()
         return μ, u
 
-    def _closest(self, x):
-        r"""
-        Return an element of `\mathcal{O}_0` closest to the quaternion
-        ``x`` for the reduced norm.
-
-        This is used by :meth:`reduce`.
-
-        EXAMPLES::
-
-            sage: iko = IKO(103)
-            sage: spc = SPC(iko, 2, base=iko.I2)
-            sage: _, i, ζ, ξ = iko.O0.gens()
-            sage: spc._closest(ζ + i / 3)
-            1/2*i + 1/2*j
-        """
-        T, Tinv, B = self._order_lll
-        y = vector(self.iko.change_basis(x)) * Tinv
-        y0 = vector(ZZ, [c.round() for c in y])
-        best, best_n = None, None
-        for d in cartesian_product_iterator([(-1, 0, 1)] * 4):
-            c = (y0 + vector(ZZ, d)) * T
-            α = sum(ZZ(ci) * b for ci, b in zip(c, B))
-            nα = (x - α).reduced_norm()
-            if best is None or nα < best_n:
-                best, best_n = α, nα
-        return best
-
     @cached_property
     def _order_lll(self) -> tuple:
         r"""
@@ -281,7 +265,7 @@ class SPC(SageObject):
         LLL-reduced basis of `\mathcal{O}_0` (norm form) in the basis
         `B = (1, i, \zeta, \xi)`.
 
-        This is used by :meth:`_closest`.
+        This is used by :meth:`reduce`.
 
         EXAMPLES::
 
@@ -804,7 +788,7 @@ class SPCSign(SageObject):
             sage: S.proof_system(iko.I2) is P
             True
         """
-        from spcsign.zk_int import IntSign
+        from spcsign.voleith_z import IntSign
         key = tuple(str(x) for x in μ.list())
         if key not in self._provers:
             self._provers[key] = IntSign(Statement(self.spc, μ), None,

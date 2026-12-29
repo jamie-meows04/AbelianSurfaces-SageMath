@@ -8,4 +8,4 @@ version = "0.1"
 license = {text = "GPL-2.0-or-later"}
 
 [tool.setuptools.packages.find]
-include = ["abelian_surface*", "klpt2*", "g2cgl*", "g2sqisign*", "spcsign*"]
+include = ["abelian_surface*", "klpt2*", "g2cgl*", "spcsign*"]

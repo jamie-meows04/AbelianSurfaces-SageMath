@@ -1,6 +1,6 @@
 r"""
 Tests for the `(2^n, 2^n)`- and `(2^e, 2^{e-f}, 2^f)`-isogeny chains
-(``isogeny`` methods / ``_isogeny_chain`` in ``abelian_surface.py``).
+(the ``isogeny`` methods in ``abelian_surface.py``).
 
 Oracle (Kani's lemma): for an isogeny `\sigma: E \to E'` of degree `d` and an
 endomorphism `\gamma` of `E` of degree `2^n - d`, the subgroup

@@ -47,17 +47,17 @@ def check(name, ok, detail=''):
 
 def check_dual(φ, name, n_points=3):
     t = time.time()
-    φ̂ = φ.dual()
+    φdual = φ.dual()
     t = time.time() - t
     A, B = φ.domain(), φ.codomain()
     d = φ.reduced_degree()
-    ok = (φ̂.domain() is B and φ̂.reduced_degree() == d
-          and all(φ̂(φ(P)) == d * P
+    ok = (φdual.domain() is B and φdual.reduced_degree() == d
+          and all(φdual(φ(P)) == d * P
                   for P in (A.random_element() for _ in range(n_points)))
-          and all(φ(φ̂(Q)) == d * Q
+          and all(φ(φdual(Q)) == d * Q
                   for Q in (B.random_element() for _ in range(n_points)))
-          and φ̂.dual() is φ
-          and all(φ̂(G) == A() for G in φ̂.kernel_gens()))
+          and φdual.dual() is φ
+          and all(φdual(G) == A() for G in φdual.kernel_gens()))
     check(name, ok, f"({t:.2f}s)")
 
 

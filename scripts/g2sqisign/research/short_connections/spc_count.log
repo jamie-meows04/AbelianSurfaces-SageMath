@@ -1,8 +1,0 @@
-p=103 n=6 tr=0: #γ with γ*μγ = 2^k I2 for k=1..6: [0, 0, 0, 0, 288, 3520]; of degree 2^n equal to secret·Aut: 32; 10.2s
-p=103 n=6 tr=1: #γ with γ*μγ = 2^k I2 for k=1..6: [0, 0, 0, 32, 352, 3104]; of degree 2^n equal to secret·Aut: 32; 10.9s
-p=103 n=7 tr=0: #γ with γ*μγ = 2^k I2 for k=1..7: [0, 0, 0, 0, 512, 4320, 32480]; of degree 2^n equal to secret·Aut: 32; 94.9s
-p=103 n=7 tr=1: #γ with γ*μγ = 2^k I2 for k=1..7: [0, 0, 0, 32, 384, 3296, 27360]; of degree 2^n equal to secret·Aut: 32; 90.2s
-p=211 n=7 tr=0: #γ with γ*μγ = 2^k I2 for k=1..7: [0, 0, 0, 0, 128, 768, 4864]; of degree 2^n equal to secret·Aut: 32; 21.9s
-p=211 n=7 tr=1: #γ with γ*μγ = 2^k I2 for k=1..7: [0, 0, 0, 0, 32, 384, 3232]; of degree 2^n equal to secret·Aut: 32; 20.9s
-p=43 n=5 tr=0: #γ with γ*μγ = 2^k I2 for k=1..5: [0, 32, 160, 928, 7072]; of degree 2^n equal to secret·Aut: 32; 8.8s
-p=43 n=5 tr=1: #γ with γ*μγ = 2^k I2 for k=1..5: [0, 0, 32, 544, 5984]; of degree 2^n equal to secret·Aut: 32; 8.2s

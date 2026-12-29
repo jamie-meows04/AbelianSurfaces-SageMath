@@ -1,4 +1,0 @@
-p = 2147483647, n = 27, m = 20
-trial 0: response of 47 steps; prefixes whose codomain is the base: [26, 27]; key recovered: True; 0.5s
-trial 1: response of 47 steps; prefixes whose codomain is the base: [27, 28]; key recovered: True; 0.1s
-trial 2: response of 47 steps; prefixes whose codomain is the base: [26, 27]; key recovered: True; 0.1s

@@ -204,13 +204,14 @@ def run():
     for G in J.max_iso_22_subgroup_gens():
         ψ = J.isogeny22(G)
         kind = type(ψ).__name__
-        if any(type(ρ).__name__ == 'RichelotIsogeny' for ρ in ψ.factors()):
-            kind = 'RichelotIsogeny'
+        names = [type(ρ).__name__ for ρ in ψ.factors()]
+        if 'RichelotIsogeny22' in names:
+            kind = 'RichelotIsogeny22'
         if kind not in kinds and ψ.codomain().base_ring() is F:
             kinds.add(kind)
             compatibility(ψ, 8, kind)
     check("Richelot and splitting steps both tested",
-          kinds == {'RichelotIsogeny', 'SplittingIsogeny'}, f"{kinds}")
+          kinds == {'RichelotIsogeny22', 'SplittingIsogeny22'}, f"{kinds}")
     T = [T for T in E(0).division_points(3) if T][0]
     A3 = EllipticProduct(E, E3)
     P1, Q1 = E.torsion_basis(2 ** 6)

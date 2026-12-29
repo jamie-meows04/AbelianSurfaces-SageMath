@@ -343,8 +343,8 @@ class GenusTwoCGLHash(SageObject):
             sage: A = H.start()
             sage: φ = A.isogeny22(H.allowed(A, H.start_dual_kernel())[0])
             sage: D = GenusTwoCGLHash.dual_kernel(φ)
-            sage: φ̂ = φ.dual()
-            sage: all(φ̂(P) == A() for P in D)
+            sage: φdual = φ.dual()
+            sage: all(φdual(P) == A() for P in D)
             True
         """
         A = φ.domain()

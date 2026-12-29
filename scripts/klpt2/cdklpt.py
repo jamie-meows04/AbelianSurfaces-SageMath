@@ -619,46 +619,6 @@ class KLPT2(SageObject):
         return sorted(((δ, k, q) for (k, q), δ in found.items()),
                       key=lambda x: (x[2], x[1]))
 
-    def _ideal_mod_constraint(self, J: QuaternionFractionalIdeal_rational,
-                              N: Integer, θ: Quaternion
-                              ) -> tuple[Integer, Integer] | None:
-        r"""
-        Return `(C, D)` such that `\theta (Cj - Dk) \in J`, where `J` is a
-        left ideal of prime norm `N` and `N \| n(\theta)`.
-
-        Since `J \supseteq N \mathcal{O}_0`, this is linear algebra over
-        `\GF{N}` in `\mathcal{O}_0 / N \mathcal{O}_0`. The pair returned has
-        `C^2 + D^2 \not\equiv 0 \pmod N`; ``None`` is returned if there is
-        none.
-
-        Used by :meth:`klpt`.
-
-        EXAMPLES::
-
-            sage: iko = IKO(6143)
-            sage: K = KLPT2(iko)
-            sage: _, i, ζ, ξ = iko.O0.gens()
-            sage: J = iko.O0.left_ideal([101, 22 + ζ])
-            sage: set_random_seed(0)
-            sage: θ = K.represent_integer(101 * 2^20)
-            sage: C, D = K._ideal_mod_constraint(J, 101, θ)
-            sage: θ * (C * K.j - D * K.k) in J
-            True
-        """
-        F = GF(N)
-        rows = [self.coordinates(θ * self.j), self.coordinates(-θ * self.k)]
-        rows += [self.coordinates(b) for b in J.basis()]
-        kernel = matrix(F, rows).left_kernel()
-        sols = [w[:2] for w in kernel.basis() if w[:2] != 0]
-        if not sols:
-            return None
-        for _ in range(10):
-            C, D = _combination([F.random_element() for _ in sols], sols,
-                                vector(F, 2))
-            if C ** 2 + D ** 2 != 0:
-                return ZZ(C), ZZ(D)
-        return None
-
     def _strong_approximation(self, N: Integer, C: Integer, D: Integer,
                               e: Integer) -> Quaternion | None:
         r"""
@@ -892,9 +852,10 @@ class KLPT2(SageObject):
 
         This is the core of KLPT: `\theta` of norm `N \ell^{e_0}`
         (:meth:`represent_integer`), `\nu = j(C + Di)` with `\theta \nu \in
-        J` (:meth:`_ideal_mod_constraint`), and a lift `\nu'` of norm
-        `\ell^{e_1}` (:meth:`_strong_approximation`), with `e_0 + e_1 = e`;
-        then `\beta = \theta \nu'`. If `J` is principal, a generator times an
+        J` and `C^2 + D^2 \not\equiv 0 \pmod N` (linear algebra over
+        `\GF{N}` in `\mathcal{O}_0 / N \mathcal{O}_0`), and a lift `\nu'`
+        of norm `\ell^{e_1}` (:meth:`_strong_approximation`), with `e_0 + e_1
+        = e`; then `\beta = \theta \nu'`. If `J` is principal, a generator times an
         element of norm `\ell^e` is returned instead.
 
         Used by :meth:`klpt`.
@@ -923,14 +884,28 @@ class KLPT2(SageObject):
         if e0 < 0 or N * ell ** e0 < p * slack:
             return None
         verbose(f"KLPT: prime norm N = {N}, e0 = {e0}, e1 = {e1}", level=2)
+        F = GF(N)
         for _ in range(20):
             θ = self.represent_integer(N * ell ** e0)
             if θ is None:
                 continue
-            CD = self._ideal_mod_constraint(J, N, θ)
-            if CD is None:
+            # (C, D) with θ(Cj - Dk) ∈ J and C^2 + D^2 ≠ 0 mod N: linear
+            # algebra over GF(N) in O0 / N O0, as J ⊇ N O0
+            rows = [self.coordinates(θ * self.j),
+                    self.coordinates(-θ * self.k)]
+            rows += [self.coordinates(b) for b in J.basis()]
+            kernel = matrix(F, rows).left_kernel()
+            sols = [w[:2] for w in kernel.basis() if w[:2] != 0]
+            if not sols:
                 continue
-            ν = self._strong_approximation(N, *CD, e1)
+            for _ in range(10):
+                C, D = _combination([F.random_element() for _ in sols], sols,
+                                    vector(F, 2))
+                if C ** 2 + D ** 2 != 0:
+                    break
+            else:
+                continue
+            ν = self._strong_approximation(N, ZZ(C), ZZ(D), e1)
             if ν is not None:
                 return θ * ν
         return None
@@ -938,39 +913,6 @@ class KLPT2(SageObject):
     # ------------------------------------------------------------------
     # Section 3.2: controlling the reduced norm
     # ------------------------------------------------------------------
-
-    def _decompose(self, ω: Quaternion, x1: Quaternion, x2: Quaternion
-                   ) -> tuple[Quaternion, Quaternion]:
-        r"""
-        Return `o_1, o_2 \in \mathcal{O}_0` with `\omega = g_1 o_1 + g_2
-        o_2`, for `\omega` in the right ideal `g_1 \mathcal{O}_0 + g_2
-        \mathcal{O}_0`.
-
-        This is integer linear algebra in the coordinates of
-        :meth:`coordinates`.
-
-        Used by :meth:`complete_matrix`.
-
-        EXAMPLES::
-
-            sage: iko = IKO(6143)
-            sage: K = KLPT2(iko)
-            sage: _, i, ζ, ξ = iko.O0.gens()
-            sage: x1, x2 = K.Hp(15), 1 + ζ
-            sage: ω = x1 * (2 - ξ) + x2 * (i + 3 * ζ)
-            sage: o1, o2 = K._decompose(ω, x1, x2)
-            sage: x1 * o1 + x2 * o2 == ω, o1 in K.O0, o2 in K.O0
-            (True, True, True)
-        """
-        gens = [x * b for x in (x1, x2) for b in self._O0_basis]
-        M = matrix(ZZ, [self.coordinates(x) for x in gens])
-        H, U = M.echelon_form(transformation=True)
-        r = H.rank()
-        y = H[:r].solve_left(self.coordinates(ω))
-        if any(c not in ZZ for c in y):
-            raise ValueError("ω is not in the ideal")
-        x = vector(ZZ, list(y) + [0] * (8 - r)) * U
-        return self.from_coordinates(x[:4]), self.from_coordinates(x[4:])
 
     def complete_matrix(self, a: Quaternion, c: Quaternion,
                         e: Integer | None = None) -> Mat:
@@ -1024,7 +966,17 @@ class KLPT2(SageObject):
         I = self.O0.left_ideal([self.Hp(nc), c * a.conjugate()])
         assert I.norm() == nc
         ω = self.klpt(I, e).conjugate()
-        o1, o2 = self._decompose(ω, self.Hp(nc), a * c.conjugate())
+        # ω = n(c) o1 + a cbar o2 with o1, o2 ∈ O0: integer linear algebra
+        # in the coordinates of self.coordinates
+        gens = [x * b for x in (self.Hp(nc), a * c.conjugate())
+                for b in self._O0_basis]
+        M = matrix(ZZ, [self.coordinates(x) for x in gens])
+        H, U = M.echelon_form(transformation=True)
+        r = H.rank()
+        y = H[:r].solve_left(self.coordinates(ω))
+        assert all(c in ZZ for c in y)
+        x = vector(ZZ, list(y) + [0] * (8 - r)) * U
+        o1, o2 = self.from_coordinates(x[:4]), self.from_coordinates(x[4:])
         φ = self.matrix(a, o1, c, -o2)
         assert self.reduced_norm(φ) == self.ell ** e
         return φ
@@ -1139,7 +1091,7 @@ class KLPT2(SageObject):
         Return the pairs `(s', y)` with `y^T Q_r y = 2s' \le 2` ``bound``, up
         to sign, sorted by `s'` (at most ``count`` of them).
 
-        Used by :meth:`_short_vectors`, :meth:`KLPT2Unified.first_columns`.
+        Used by :meth:`_short_vectors`.
 
         EXAMPLES::
 
@@ -1159,7 +1111,7 @@ class KLPT2(SageObject):
         r"""
         Return the first column `(a, c)` with coordinates `Uy`.
 
-        Used by :meth:`_short_vectors`, :meth:`KLPT2Unified.first_columns`.
+        Used by :meth:`_short_vectors`.
 
         EXAMPLES::
 
@@ -1241,56 +1193,6 @@ class KLPT2(SageObject):
         x = _RR(self.p) * det
         return ZZ((4 * x.sqrt() * _RR(self.p).log() ** (_RR(1) / 4)).ceil())
 
-    def _size_reduction(self, λ: Mat
-                        ) -> Mat | None:
-        r"""
-        Return `φ = \begin{pmatrix} 1 & \alpha \\ 0 & 1 \end{pmatrix}` such
-        that `φ^* λ φ` satisfies the size and divisibility conditions of
-        Definition 3.11, or ``None``.
-
-        With `λ = \begin{pmatrix} s & r \\ \bar r & t \end{pmatrix}`, the
-        upper right entry of `φ^* λ φ` is `r + \alpha s`: `\alpha` rounds the
-        coordinates of `r` modulo `s`, up to a small shift chosen so that the
-        new bottom right entry `t'` is prime to `\ell s`.
-
-        For odd `\ell`, the shift also makes `t' n(r') \equiv 2 \pmod 4`.
-        Otherwise the equation of Theorem 3.12 can have no solution of the
-        shape used there: if `4 \mid t' n(r')` and `\ell^e s \equiv 3
-        \pmod 4`, it forces `n(a) \equiv 3 \pmod 4`. For `\ell = 2` there
-        is no such obstruction (Remark 3.13).
-
-        Used by :meth:`reduce`.
-
-        EXAMPLES::
-
-            sage: iko = IKO(6143)
-            sage: K = KLPT2(iko)
-            sage: _, i, ζ, ξ = iko.O0.gens()
-            sage: r = 100 + 51 * i + 77 * ζ - 30 * ξ
-            sage: λ = iko.matrix(13, r, r.conjugate(), 10^6)
-            sage: φ = K._size_reduction(λ)
-            sage: λ_red = IKO.CT(φ) * λ * φ
-            sage: λ_red[0, 0], K.coordinates(λ_red[0, 1])
-            (13, (-4, -1, 12, -4))
-            sage: ZZ(λ_red[1, 1]) % 26 != 0
-            True
-        """
-        s, r, _, t = λ.list()
-        s = ZZ(s)
-        det = self.determinant(λ)
-        x = self.coordinates(r)
-        y = [-((2 * ZZ(xi) + s) // (2 * s)) for xi in x]
-        shifts = sorted(product((0, 1, -1), repeat=4),
-                        key=lambda d: d.count(0), reverse=True)
-        for d in shifts:
-            α = self.from_coordinates([yi + di for yi, di in zip(y, d)])
-            φ = self.matrix(1, α, 0, 1)
-            t2 = ZZ((IKO.CT(φ) * λ * φ)[1, 1])
-            if (t2 % self.ell and t2 % s
-                    and (self.ell == 2 or t2 * (s * t2 - det) % 4 == 2)):
-                return φ
-        return None
-
     def is_reduced(self, λ: Mat,
                    s_bound: Integer | None = None) -> bool:
         r"""
@@ -1338,7 +1240,8 @@ class KLPT2(SageObject):
         column `(a, c)` of `φ` makes the top left entry `s'` a small prime
         (:meth:`short_first_columns`), :meth:`complete_matrix` controls
         `\mathcal{N}(φ)`, and a transformation `\begin{pmatrix} 1 & \alpha \\
-        0 & 1 \end{pmatrix}` reduces the other entries.
+        0 & 1 \end{pmatrix}` reduces the other entries to the size and
+        divisibility conditions of Definition 3.11.
 
         INPUT:
 
@@ -1364,6 +1267,8 @@ class KLPT2(SageObject):
         if not self.is_hermitian(λ):
             raise ValueError("λ must be a positive definite Hermitian matrix")
         e = self.e_klpt if e is None else ZZ(e)
+        shifts = sorted(product((0, 1, -1), repeat=4),
+                        key=lambda d: d.count(0), reverse=True)
         tried = set()
         for a, c, s in self._first_column_candidates(λ):
             if (a, c) in tried:
@@ -1377,9 +1282,27 @@ class KLPT2(SageObject):
                 φ = self.complete_matrix(a, c, e)
             except RuntimeError:
                 continue
+            # Size reduction: with λ_c = [[s, r], [rbar, t]], the upper
+            # right entry of φ_α^* λ_c φ_α is r + α s for φ_α = [[1, α],
+            # [0, 1]]. α rounds the coordinates of r modulo s, up to a small
+            # shift chosen so that the new bottom right entry t' is prime to
+            # 𝓁 s, and for odd 𝓁 also t' n(r') ≡ 2 mod 4 (otherwise the
+            # equation of Theorem 3.12 can have no solution of the shape
+            # used there; for 𝓁 = 2 there is no such obstruction, Remark
+            # 3.13).
             λ_c = IKO.CT(φ) * λ * φ
-            φ_α = self._size_reduction(λ_c)
-            if φ_α is None:
+            s, r, _, t = λ_c.list()
+            s = ZZ(s)
+            det = self.determinant(λ_c)
+            y = [-((2 * ZZ(xi) + s) // (2 * s)) for xi in self.coordinates(r)]
+            for d in shifts:
+                α = self.from_coordinates([yi + di for yi, di in zip(y, d)])
+                φ_α = self.matrix(1, α, 0, 1)
+                t2 = ZZ((IKO.CT(φ_α) * λ_c * φ_α)[1, 1])
+                if (t2 % self.ell and t2 % s
+                        and (self.ell == 2 or t2 * (s * t2 - det) % 4 == 2)):
+                    break
+            else:
                 continue
             φ = φ * φ_α
             φ.set_immutable()

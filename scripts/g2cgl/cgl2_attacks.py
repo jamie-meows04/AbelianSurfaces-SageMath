@@ -660,52 +660,35 @@ class KLPT2Collision(SageObject):
         """
         iko = self._iko
         M = iko._action_matrix(γ).change_ring(GF(2))
-        for B, κ1 in iko._kernel_bases22:
+        for B, κ in iko._kernel_bases22:
             if not (M * B).is_zero():
                 continue
-            result = self._greedy(γ, κ1)
-            if result is not None:
-                return result
-        return None
-
-    def _greedy(self, γ: Mat, κ1: Mat) -> tuple[list[Mat], Mat] | None:
-        r"""
-        Return a good factorisation of ``γ`` whose first step is ``κ1``, or
-        ``None``.
-
-        This is used by :meth:`split`.
-
-        EXAMPLES::
-
-            sage: iko = IKO(6143)
-            sage: attack = KLPT2Collision(iko, iko.I2)
-            sage: attack._greedy(iko.I2, iko.matrices22[0]) is None
-            True
-        """
-        iko = self._iko
-        λ, D, ρ, steps = self._λ1, self._D0, γ, []
-        κ = κ1
-        while True:
-            M = iko._action_matrix(ρ).change_ring(GF(2))
-            if κ is None:
-                if steps and M.right_kernel().dimension() == 2:
-                    return steps, ρ
-                κ = self._next_step(M, λ, D)
+            # greedily extend the first step κ to a good factorisation
+            λ, D, ρ, steps = self._λ1, self._D0, γ, []
+            while True:
+                N = iko._action_matrix(ρ).change_ring(GF(2))
                 if κ is None:
-                    return None
-            else:
-                B = self.kernel_mod2(κ).basis_matrix().transpose()
-                if not (M * B).is_zero():
-                    return None
-                if not self._is_step(κ, λ, D):
-                    return None
-            λ, u = iko.reduce_polarisation(IKO.codomain(κ, λ))
-            κ = IKO.inverse(u) * κ
-            κ.set_immutable()
-            steps.append(κ)
-            ρ = ρ * IKO.inverse(κ)
-            D = self.kernel_mod2(2 * IKO.inverse(κ))
-            κ = None
+                    if steps and N.right_kernel().dimension() == 2:
+                        return steps, ρ
+                    # the first matrix of IKO.matrices22 whose kernel lies in
+                    # that of N, polarised from λ and meeting D trivially
+                    κ = next((κ2 for B2, κ2 in iko._kernel_bases22
+                              if (N * B2).is_zero()
+                              and self._is_step(κ2, λ, D)), None)
+                    if κ is None:
+                        break
+                else:
+                    B2 = self.kernel_mod2(κ).basis_matrix().transpose()
+                    if not (N * B2).is_zero() or not self._is_step(κ, λ, D):
+                        break
+                λ, u = iko.reduce_polarisation(IKO.codomain(κ, λ))
+                κ = IKO.inverse(u) * κ
+                κ.set_immutable()
+                steps.append(κ)
+                ρ = ρ * IKO.inverse(κ)
+                D = self.kernel_mod2(2 * IKO.inverse(κ))
+                κ = None
+        return None
 
     def _is_step(self, κ: Mat, λ: Mat, D: Subspace | None) -> bool:
         r"""
@@ -727,27 +710,6 @@ class KLPT2Collision(SageObject):
             return False
         return D is None or not self.kernel_mod2(κ).intersection(
             D).dimension()
-
-    def _next_step(self, M: Mat, λ: Mat, D: Subspace | None) -> Mat | None:
-        r"""
-        Return the first matrix of :attr:`IKO.matrices22` whose kernel lies in
-        the kernel of ``M``, which is polarised from ``λ`` and meets ``D``
-        trivially, or ``None``.
-
-        This is used by :meth:`split`.
-
-        EXAMPLES::
-
-            sage: iko = IKO(6143)
-            sage: attack = KLPT2Collision(iko, iko.I2)
-            sage: M = iko._action_matrix(2 * iko.I2).change_ring(GF(2))
-            sage: attack._next_step(M, iko.I2, None) is not None
-            True
-        """
-        for B, κ in self._iko._kernel_bases22:
-            if (M * B).is_zero() and self._is_step(κ, λ, D):
-                return κ
-        return None
 
     def collision(self, tries: Int = 10) -> tuple[list[Mat], list[Mat]]:
         r"""
@@ -784,8 +746,8 @@ class KLPT2Collision(SageObject):
                 continue
             steps1, γ2 = result
             n2 = ZZ(IKO.degrd(γ2)).valuation(2)
-            γ̃2 = 2 ** n2 * IKO.inverse(γ2)
-            steps2 = iko.factor_matrix22(γ̃2, self._λ1) if n2 else []
+            γtilde2 = 2 ** n2 * IKO.inverse(γ2)
+            steps2 = iko.factor_matrix22(γtilde2, self._λ1) if n2 else []
             different = (len(steps1) != len(steps2)
                          or self.kernel_mod2(steps1[0])
                          != self.kernel_mod2(steps2[0]))

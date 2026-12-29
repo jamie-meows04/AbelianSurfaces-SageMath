@@ -13,7 +13,7 @@ For each prime `\ell` and characteristic `p` this checks:
   the default bound;
 - the witness bound: the witness coordinates are below the public bound
   and below `2^{B-1}`;
-- signatures (:class:`~spcsign.zk_int.IntSign`): a valid signature
+- signatures (:class:`~spcsign.voleith_z.IntSign`): a valid signature
   verifies; a wrong message, a wrong witness, a witness correct only modulo
   the check prime, a tampered correction and a changed counter are all
   rejected; the witness of a key for another prime `\ell'` does not sign
@@ -47,7 +47,7 @@ from sage.all import ZZ, set_random_seed
 
 from klpt2.iko import IKO
 from spcsign.spc_ell import SPCEll, StatementEll, public_bound_ell
-from spcsign.zk_int import IntSign
+from spcsign.voleith_z import IntSign
 
 QUICK = 'quick' in sys.argv
 FAILURES = []

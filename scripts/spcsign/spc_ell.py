@@ -204,7 +204,7 @@ class SPCEll(SPC):
         \end{pmatrix}` and that of `j` is `\begin{pmatrix} a & b \\ b & -a
         \end{pmatrix}` with `a^2 + b^2 = -p`.
 
-        This is used by :meth:`steps`.
+        This is used by :meth:`_kernel_key`.
 
         EXAMPLES::
 
@@ -224,25 +224,6 @@ class SPCEll(SPC):
         I = matrix(F, 2, 2, [0, -1, 1, 0])
         J = matrix(F, 2, 2, [a, b, b, -a])
         return one, I, J, I * J
-
-    def _action(self, γ: Mat) -> Mat:
-        r"""
-        Return the `4 \times 4` matrix over `\mathbb{F}_\ell` by which
-        ``γ`` acts on `\mathcal{A}_0[\ell]`, up to a fixed change of basis.
-
-        This is used by :meth:`steps`.
-
-        EXAMPLES::
-
-            sage: spc = SPCEll(IKO(1019), 3, base=IKO(1019).I2)
-            sage: spc._action(3 * spc.iko.I2) == 0
-            True
-        """
-        S = self._splitting
-        F = S[0].base_ring()
-        blocks = [sum(F(c) * M for c, M in zip(x.coefficient_tuple(), S))
-                  for x in γ.list()]
-        return block_matrix(F, 2, 2, blocks)
 
     @cached_property
     def steps(self) -> tuple[Mat, ...]:
@@ -283,7 +264,7 @@ class SPCEll(SPC):
 
         The kernels are distinct::
 
-            sage: len({spc._action(β).right_kernel() for β in M})
+            sage: len({spc._kernel_key(β) for β in M})
             130
         """
         iko, ell = self.iko, self.ell
@@ -322,6 +303,10 @@ class SPCEll(SPC):
         Return a hashable key of the kernel of ``β`` on
         `\mathcal{A}_0[\ell]`, a plane of `\mathbb{F}_\ell^4`.
 
+        The kernel is that of the `4 \times 4` matrix over `\mathbb{F}_\ell`
+        by which ``β`` acts on `\mathcal{A}_0[\ell]`, up to a fixed change
+        of basis.
+
         This is used by :attr:`steps`.
 
         EXAMPLES::
@@ -329,8 +314,14 @@ class SPCEll(SPC):
             sage: spc = SPCEll(IKO(1019), 3, base=IKO(1019).I2)
             sage: spc._kernel_key(spc.iko.matrix(3, 0, 0, 1))
             ((1, 0, 0, 0), (0, 1, 0, 0))
+            sage: spc._kernel_key(3 * spc.iko.I2)
+            ((1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1))
         """
-        K = self._action(β).right_kernel().echelonized_basis()
+        S = self._splitting
+        F = S[0].base_ring()
+        blocks = [sum(F(c) * M for c, M in zip(x.coefficient_tuple(), S))
+                  for x in β.list()]
+        K = block_matrix(F, 2, 2, blocks).right_kernel().echelonized_basis()
         return tuple(tuple(int(x) for x in v) for v in K)
 
     def random_walk(self, λ: Mat, steps: Int) -> tuple[Mat, Mat]:

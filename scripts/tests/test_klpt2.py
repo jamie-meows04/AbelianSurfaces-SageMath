@@ -166,39 +166,6 @@ def test_complete_matrix(K, n):
           f"{(time.time() - t0) / n:.3f}s each")
 
 
-def test_decompose(K):
-    _, i, ζ, ξ = K.O0.gens()
-    ok = True
-    for _ in range(50):
-        a, c = random_coprime_pair(K, 20)
-        y1, y2 = K.Hp(c.reduced_norm()), a * c.conjugate()
-        o1, o2 = random_O0(K, 100), random_O0(K, 100)
-        ω = y1 * o1 + y2 * o2           # has half-integer coordinates often
-        x1, x2 = K._decompose(ω, y1, y2)
-        ok &= x1 in K.O0 and x2 in K.O0 and y1 * x1 + y2 * x2 == ω
-    check("[B6] decomposition in n(c) O0 + a cbar O0 is integral", ok)
-
-
-def test_size_reduction(K):
-    iko = K.iko
-    ok = True
-    for _ in range(50):
-        s = next_prime(ZZ.random_element(10, 10 ** 6))
-        r = random_O0(K, 10 ** 9)       # half-integer coordinates allowed
-        t = ZZ(r.reduced_norm()) // s + ZZ.random_element(1, 10 ** 6)
-        λ = iko.matrix(s, r, r.conjugate(), t)
-        φ = K._size_reduction(λ)
-        if φ is None:
-            continue
-        λ_red = IKO.CT(φ) * λ * φ
-        r2, t2 = λ_red[0, 1], ZZ(λ_red[1, 1])
-        ok &= λ_red[0, 0] == s and λ_red[1, 0] == r2.conjugate()
-        ok &= all(abs(x) <= s // 2 + s + 1 for x in K.coordinates(r2))
-        ok &= t2 % K.ell != 0 and t2 % s != 0
-        ok &= KLPT2.determinant(λ_red) == KLPT2.determinant(λ)
-    check("[B9] size reduction is a congruence and reduces r", ok)
-
-
 def test_reduce(K, λs):
     t0, ok = time.time(), True
     for λ in λs:
@@ -298,10 +265,8 @@ def run():
         λs = [K.random_polarisation() for _ in range(n // 2 + 2)]
         test_matrix_helpers(K)
         test_random_polarisation(K)
-        test_decompose(K)
         test_klpt(K, n)
         test_complete_matrix(K, n)
-        test_size_reduction(K)
         test_reduce(K, λs)
         test_top_left(K, λs)
         test_connecting(K, λs, "random polarisations")

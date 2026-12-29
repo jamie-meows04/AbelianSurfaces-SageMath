@@ -20,31 +20,8 @@ permission notice in its header.
    - klpt2/cdklpt.py: a reimplementation, with bug fixes.
    - klpt2/iko.py: parts based on the same code.
 
-3. qt-KLPT2
-   https://github.com/KULeuven-COSIC/qt-KLPT2
-   Copyright (c) 2026 KU Leuven - COSIC. MIT License.
-   - klpt2/qt_klpt2.py: a port.
-
-4. KummerIsogenies (Corte-Real Santos, Costello and Smith)
-   https://github.com/mariascrs/KummerIsogenies
-   Copyright (c) 2024 Maria Corte-Real Santos. MIT License.
-   - abelian_surface/benchmark/compare33/ccs/ (see its LICENSE).
-   - abelian_surface/benchmark/compare33/ccs_convert.py: ports KummerFromCurve
-     and JtoK from section4/functions.m.
-
-5. level-3-arithmetic (Decru and Kunzweiler, arXiv 2601.05922)
-   https://github.com/sabrinakunzweiler/level-3-arithmetic
-   Copyright (c) 2026 Sabrina Kunzweiler. MIT License.
-   - abelian_surface/benchmark/compare33/level3/ (see its LICENSE).
-
 The Richelot isogenies (richelot22 in abelian_surface/abelian_surface.py)
 follow the formulae of S. Kunzweiler, "Efficient computation of
 (2^n,2^n)-isogenies" (https://ia.cr/2022/990). Her accompanying code,
 https://github.com/sabrinakunzweiler/richelot-isogenies, is released under
 CC0 1.0, which asks for no notice; it is credited here and in the docstrings.
-
-abelian_surface/benchmark/compare33/dk_kummer33.py ports the Magma file
-33_hash_BFT.m of https://github.com/KULeuven-COSIC/3_3_isogenies (Decru and
-Kunzweiler). That repository has no licence file, so the port is not
-distributed: it is excluded from version control (.gitignore), and the
-compare33 benchmark skips its rows when the file is missing.

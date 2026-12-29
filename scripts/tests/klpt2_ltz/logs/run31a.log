@@ -1,4 +1,0 @@
-trial 0 time 3.5s e = 2065 log_p(2^e) = 66.6 {'e': 2065, 'e2': 490, 'k': 549, 's1': 313, 's2': 12801966193632443011, 'e1': 268}
-  checks (in M2(O0), polarisation, level): (True, True, True)
-trial 1 time 2.5s e = 2057 log_p(2^e) = 66.4 {'e': 2057, 'e2': 486, 'k': 549, 's1': 331, 's2': 7822799708226677917, 'e1': 268}
-  checks (in M2(O0), polarisation, level): (True, True, True)

@@ -62,7 +62,7 @@ because that would open the rejected party's share.
 
 Usage::
 
-    python spcsign/zk_int.py p [N] [tau] [grind]
+    python spcsign/voleith_z.py p [N] [tau] [grind]
 
 - ``p``: prime congruent to 3 mod 4.
 - ``N``: parties per repetition, a power of 2 (default 256).
@@ -90,7 +90,6 @@ from spcsign.spc_sign import SPC, Statement
 λ_BITS = 128
 κ = 12                       # R = 2^(B + κ): abort rate about 16 τ 2^-κ
 CTR_BITS = 32
-ELL_BITS = 192               # random-prime size used by ring.py
 
 
 def H(*parts):
