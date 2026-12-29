@@ -1,4 +1,0 @@
-abelian_surface
-g2cgl
-klpt2
-spcsign
