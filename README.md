@@ -18,44 +18,18 @@ All code lives in `scripts/`, one Python package per topic:
 
 ## Installation
 
-You need SageMath 10.x (Python 3.12 or later). The packages are installed in
+You need SageMath ≥10.9 and Python ≥3.12. The packages are installed in
 editable mode, so edits to the code take effect without reinstalling.
 
 In WSL, with the Python of your Sage environment (for example after
-`mamba activate sage`):
+`conda activate sage`):
 
 ```bash
-cd "/mnt/x/Year 4/MH4900/sage/git/scripts"
 python -m pip install -e .
 ```
 
 After this, `abelian_surface`, `klpt2`, `g2cgl` and `spcsign` can be imported
-from any directory. No file changes `sys.path`.
-
-## Running code
-
-Import `sage.all` before any library module, then import each class from its
-module:
-
-```python
-from sage.all import *
-from abelian_surface.abelian_surface import (
-    HyperellipticJacobian_g2_generic, EllipticProduct)
-from klpt2.iko import IKO
-from klpt2.cdklpt import KLPT2
-```
-
-Run scripts with Sage's Python, not with the `sage` command:
-
-```bash
-python tests/run_all.py
-python spcsign/voleith_z.py 2305843009213693951
-```
-
-`sage file.py` runs the file inside `sage.all`, so `__file__` and
-`__name__ == "__main__"` do not behave as expected. Every runnable file
-explains its usage and arguments in its docstring, and every public method has
-doctested examples.
+from any directory.
 
 ## abelian_surface: surfaces and (2,2)-isogenies
 
