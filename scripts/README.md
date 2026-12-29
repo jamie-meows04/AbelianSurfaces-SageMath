@@ -1,6 +1,6 @@
 # scripts
 
-Sage code for genus-2 isogeny cryptography (formerly `isogeny22/`).
+Sage code for genus-2 isogeny cryptography.
 
 | Package | Contents |
 |---|---|
@@ -34,9 +34,8 @@ from klpt2.cdklpt import KLPT2
 from g2cgl.cgl2_hash import CDSHash
 ```
 
-Import `sage.all` before the library modules. No file changes `sys.path`;
-test helpers in the same folder (e.g. `test_isogenies`) are found because
-Python searches the running script's own folder.
+Import `sage.all` before the library modules. Test scripts import their
+helpers (for example `test_isogenies`) from their own folder.
 
 ## Runnable files
 

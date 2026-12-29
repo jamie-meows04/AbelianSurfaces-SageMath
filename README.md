@@ -8,7 +8,7 @@ connections (SPC).
 
 All code lives in `scripts/`, one Python package per topic:
 
-| Package | What it is for | Main classes |
+| Package | Contents | Main classes |
 |---|---|---|
 | `abelian_surface` | Surfaces, points, (2,2)-isogenies and their chains, duals, isomorphisms | `HyperellipticJacobian_g2_generic`, `EllipticProduct`, `AbelianSurfaceHom` |
 | `klpt2` | Quaternion matrices for isogenies of E₀², KLPT² on the superspecial graph | `IKO`, `KLPT2` |
@@ -21,8 +21,8 @@ All code lives in `scripts/`, one Python package per topic:
 You need SageMath ≥10.9 and Python ≥3.12. The packages are installed in
 editable mode, so edits to the code take effect without reinstalling.
 
-In WSL, with the Python of your Sage environment (for example after
-`conda activate sage`):
+From `scripts/`, with the Python of your Sage environment (for example
+after `conda activate sage`):
 
 ```bash
 python -m pip install -e .
@@ -67,7 +67,7 @@ A = EllipticProduct(E1, E2)
 print(ψ.codomain())                           # a Jacobian
 ```
 
-Other useful methods:
+Other methods:
 
 - `A.isogeny(kernel_gens)` computes a (2ⁿ,2ⁿ)-isogeny as a chain of
   (2,2)-steps.
@@ -107,14 +107,14 @@ assert iko.is_polarisation(λ)
   (CDKLPT25, Section 4). `iko.factor_matrix22(γ)` splits a matrix into
   (2,2)-steps, and `iko.map_point` evaluates a matrix on points.
 
-Composite isogenies are best multiplied as matrices first, then evaluated on
-points.
+To evaluate a composite isogeny, multiply its matrices first and then
+evaluate the product on points.
 
 ### KLPT2 (`klpt2.cdklpt`)
 
 `KLPT2(iko)` implements Algorithm 1 of CDKLPT25. It connects two
-polarisations λ, μ by γ with γ* μ γ = 𝓁ᵉ λ. This version fixes the bugs of the
-proof-of-concept code.
+polarisations λ, μ by γ with γ* μ γ = 𝓁ᵉ λ. This version fixes bugs in the
+authors' proof-of-concept code.
 
 ```python
 K = KLPT2(iko)                        # 𝓁 = 2 by default
@@ -125,7 +125,7 @@ assert IKO.CT(γ) * μ * γ == N * λ and N.is_power_of(2)
 assert IKO.codomain(γ, λ) == μ
 ```
 
-The building blocks are public too: `klpt` (KLPT in dimension one),
+Its subroutines are also public: `klpt` (KLPT in dimension one),
 `complete_matrix`, `reduce`, `top_left_power` and `choose_polarisation`.
 
 ## g2cgl: genus-2 CGL hashes and attacks
@@ -166,7 +166,7 @@ assert spc.is_connection(φ, μ)
 assert any(spc.is_connection(γ, μ) for γ in spc.connections(μ, 2**4))
 ```
 
-The other files are scripts:
+The package also contains:
 
 - `voleith_z.py` (`IntSign`): the SPC-Sign proof, VOLE-in-the-head over Z.
   `SPCSign` in `spc_sign.py` signs and verifies with it.
@@ -175,7 +175,7 @@ The other files are scripts:
 ## Tests
 
 ```bash
-cd "/mnt/x/Year 4/MH4900/sage/git/scripts"
+cd scripts
 python tests/run_all.py                # every test_*.py
 python tests/test_klpt2.py             # a single file
 ```
