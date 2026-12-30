@@ -2829,9 +2829,3 @@ class AbelianSurfaceHom_composite(AbelianSurfaceHom):
             [ψ.dual() for ψ in reversed(factors)], kernel_gens)
         χ.dual.set_cache(self)
         return χ
-
-
-# names used before the classes above followed Sage's conventions
-PPAS_Isogeny = AbelianSurfaceHom
-PPAS_22Isogeny = AbelianSurfaceIsogeny22
-PPAS_Isomorphism = AbelianSurfaceIsomorphism
