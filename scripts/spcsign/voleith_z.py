@@ -94,7 +94,10 @@ Usage::
 import hashlib
 import sys
 import time
-from sage.all import ZZ, matrix, next_prime, set_random_seed
+from sage.arith.misc import next_prime
+from sage.matrix.constructor import matrix
+from sage.misc.randstate import set_random_seed
+from sage.rings.integer_ring import ZZ
 from klpt2.iko import IKO
 from spcsign.spc_sign import SPC, Statement
 

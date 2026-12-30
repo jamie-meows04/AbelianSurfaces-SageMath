@@ -837,8 +837,7 @@ class JacobianG2(AbelianSurface, HyperellipticJacobian_g2_generic):
             sage: J6(D6) == D6, D6 in J6, J6(F) is J6.point_homset()
             (True, True, True)
             sage: J6(K)
-            Abelian group of points over Finite Field in ζ of size 6143^4 on
-            Jacobian of y^2 = x^6 + 1 over GF(6143^2)
+            Abelian group of points on Jacobian of y^2 = x^6 + 1 over GF(6143^4)
         """
         F = self.base_ring()
         if len(args) == 1 and args[0] in CommutativeRings():
@@ -4327,6 +4326,31 @@ class JacobianG2PointSet:
     """
     # subclasses made by JacobianG2._point_homset, by class of Sage
     _classes: dict[type, type] = {}
+
+    def _repr_(self) -> str:
+        r"""
+        Return a string representation of ``self``.
+
+        It names the base change of the Jacobian to the field of ``self``,
+        so the field is printed once.
+
+        This is used by ``repr(self)``.
+
+        EXAMPLES::
+
+            sage: F.<ω> = GF((6143, 2), modulus=x^2 + 1)
+            sage: x = polygen(F)
+            sage: J = JacobianG2(x^6 + 2*x^5 + 3*x + 7)
+            sage: J(F)
+            Abelian group of points on Jacobian of y^2 = x^6 + 2*x^5 + 3*x + 7
+            over GF(6143^2)
+            sage: J.rename("J"); J(F)
+            Abelian group of points on J
+            sage: J(F.extension(2, 'ζ'))
+            Abelian group of points on Jacobian of y^2 = x^6 + 2*x^5 + 3*x + 7
+            over GF(6143^4)
+        """
+        return f"Abelian group of points on {self.extended_codomain()}"
 
     def random_element(self, *args: object,
                        **kwargs: object) -> JacobianPoint:

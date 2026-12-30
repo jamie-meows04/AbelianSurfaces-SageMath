@@ -20,7 +20,7 @@ key pairs) and checks solutions, and :meth:`SPC.connections` is the
 exhaustive search for all solutions of a given degree, i.e., the generic
 attack.
 
-SPC-Sign is a signature scheme on SPC: the public key is `\mu`, the secret
+SPCsign is a signature scheme on SPC: the public key is `\mu`, the secret
 key a connection `\varphi` of degree `2^n`, and a signature is a
 non-interactive zero-knowledge proof of knowledge of `\varphi` bound to the
 message. :class:`Statement` writes `\varphi^* \mu \varphi = 2^n \mu_0` as
@@ -559,7 +559,7 @@ class Statement(SageObject):
         sage: spc = SPC(iko, 4, base=iko.I2)
         sage: μ, φ = spc.keygen()
         sage: st = Statement(spc, μ); st
-        SPC-Sign statement with 16 unknowns and 6 equations, p = 103, n = 4
+        SPCsign statement with 16 unknowns and 6 equations, p = 103, n = 4
         sage: w = st.x_of(φ)
         sage: st.check_integer(w)
         True
@@ -623,9 +623,9 @@ class Statement(SageObject):
 
             sage: iko = IKO(103)
             sage: Statement(SPC(iko, 4, base=iko.I2), iko.I2)
-            SPC-Sign statement with 16 unknowns and 6 equations, p = 103, n = 4
+            SPCsign statement with 16 unknowns and 6 equations, p = 103, n = 4
         """
-        return (f"SPC-Sign statement with 16 unknowns and 6 equations, "
+        return (f"SPCsign statement with 16 unknowns and 6 equations, "
                 f"p = {self.iko.p}, n = {self.spc.n}")
 
     def coords(self, M: Mat) -> list[int]:
@@ -708,7 +708,7 @@ class Statement(SageObject):
 
 class SPCSign(SageObject):
     r"""
-    The SPC-Sign signature scheme.
+    The SPCsign signature scheme.
 
     The public key is a vertex `\mu`, the secret key a connection `\varphi`
     of degree `2^n` from the base `\mu_0` to `\mu`. A signature is a
@@ -731,7 +731,7 @@ class SPCSign(SageObject):
         sage: set_random_seed(5)
         sage: iko = IKO(103)
         sage: S = SPCSign(SPC(iko, 4, base=iko.I2), N=16); S
-        SPC-Sign over A₀, p = 103, n = 4, N = 16, grind = 16
+        SPCsign over A₀, p = 103, n = 4, N = 16, grind = 16
         sage: μ, φ = S.keygen()
         sage: σ = S.sign(b'msg', μ, φ)
         sage: S.verify(b'msg', μ, σ)
@@ -765,9 +765,9 @@ class SPCSign(SageObject):
 
             sage: iko = IKO(103)
             sage: SPCSign(SPC(iko, 4, base=iko.I2))
-            SPC-Sign over A₀, p = 103, n = 4, N = 256, grind = 16
+            SPCsign over A₀, p = 103, n = 4, N = 256, grind = 16
         """
-        return (f"SPC-Sign over A₀, p = {self.spc.iko.p}, n = {self.spc.n}, "
+        return (f"SPCsign over A₀, p = {self.spc.iko.p}, n = {self.spc.n}, "
                 f"N = {self.N}, grind = {self.grind}")
 
     def proof_system(self, μ: Mat):
@@ -784,7 +784,7 @@ class SPCSign(SageObject):
             sage: S = SPCSign(SPC(iko, 4, base=iko.I2), N=16)
             sage: P = S.proof_system(iko.I2)
             sage: P.st
-            SPC-Sign statement with 16 unknowns and 6 equations, p = 103, n = 4
+            SPCsign statement with 16 unknowns and 6 equations, p = 103, n = 4
             sage: S.proof_system(iko.I2) is P
             True
         """
