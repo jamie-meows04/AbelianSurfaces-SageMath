@@ -78,7 +78,7 @@ A Richelot isogeny, evaluated on a divisor class::
     sage: φ(D + D) == φ(D) + φ(D)
     True
 
-A gluing isogeny followed by a splitting isogeny::
+A gluing isogeny from a product of elliptic curves::
 
     sage: E1 = EllipticCurve(F, [-1, 0])
     sage: E2 = EllipticCurve(F, [0, -1, 0, -4, 4])

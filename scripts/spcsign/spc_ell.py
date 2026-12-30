@@ -29,9 +29,9 @@ are the isogenies with kernel `K`. For `\ell = 2` the steps are
 :attr:`IKO.matrices22`.
 
 The default walk length is the largest `k` with `\ell^k \le p / 8`, the
-same degree budget as the `(2,2)` version of SPC-Sign. The expected number of connections of degree `N` between two
-vertices is about `c (N / p)^3` for every `\ell`, so this keeps the secret
-essentially unique.
+same degree budget as the `(2,2)` version of SPCsign. The expected number
+of connections of degree `N` between two vertices is about `c (N / p)^3`
+for every `\ell`, so this keeps the secret essentially unique.
 
 EXAMPLES::
 
@@ -157,7 +157,7 @@ class SPCEll(SPC):
         r"""
         Return the largest `k` with `\ell^k \le \lfloor p / 8 \rfloor`.
 
-        For `\ell = 2` this is the walk length used for SPC-Sign.
+        For `\ell = 2` this is the walk length used for SPCsign.
 
         INPUT:
 

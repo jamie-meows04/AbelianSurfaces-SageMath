@@ -15,19 +15,7 @@ This module implements three collision attacks:
   known. It is implemented in the matrix world only: it returns two good
   chains of `(2,2)`-matrices from the start with the same codomain.
 
-.. RUBRIC:: Why the KLPT² collision stays in the matrix world
-
-The endomorphism found by `\mathrm{KLPT}^2` has reduced degree `2^e` with
-`e` far above the exponent `a` of `2^a \| p + 1`: e.g. `e \approx 550` for
-`p = 6143` (`a = 11`), and `e \approx 6500` for `p = 5 \cdot 2^{248} - 1`
-(`a = 248`). Following its factors on the actual surfaces needs their kernels
-in `\mathcal{A}_1[2^n]` for `n` up to `e`, which are not rational. The
-conversion of [CDKLPT2025]_ (Algorithm 5, steps 7--13) refreshes the
-connection with odd powersmooth matrices and needs odd-degree
-`(\ell, \ell)`-isogenies, which this library does not have, so the chains
-are not turned into digits of the hash.
-
-.. RUBRIC:: The attack
+.. RUBRIC:: The Flynn--Ti attack
 
 Let `\varphi_1: \mathcal{A} \to \mathcal{A}_1` be a `(2,2)`-isogeny and let
 `\varphi_2: \mathcal{A}_1 \to \mathcal{A}_2` be a *bad* step: its kernel `H`
@@ -58,6 +46,18 @@ one is the one whose codomain is isomorphic to `\mathcal{A}_2`.
 This works from any vertex, in polynomial time, and does not need any
 knowledge of endomorphism rings. It does not apply to
 :class:`~cgl2_hash.CDSHash`, which forbids bad steps.
+
+.. RUBRIC:: Why the KLPT² collision stays in the matrix world
+
+The endomorphism found by `\mathrm{KLPT}^2` has reduced degree `2^e` with
+`e` far above the exponent `a` of `2^a \| p + 1`: e.g. `e \approx 550` for
+`p = 6143` (`a = 11`), and `e \approx 6500` for `p = 5 \cdot 2^{248} - 1`
+(`a = 248`). Following its factors on the actual surfaces needs their kernels
+in `\mathcal{A}_1[2^n]` for `n` up to `e`, which are not rational. The
+conversion of [CDKLPT2025]_ (Algorithm 5, steps 7--13) refreshes the
+connection with odd powersmooth matrices and needs odd-degree
+`(\ell, \ell)`-isogenies, which this library does not have, so the chains
+are not turned into digits of the hash.
 
 EXAMPLES::
 

@@ -1,5 +1,5 @@
 r"""
-Randomised tests for SPC-Sign with `(\ell,\ell)`-walks, `\ell = 2, 3, 5, 7`.
+Randomised tests for SPCsign with `(\ell,\ell)`-walks, `\ell = 2, 3, 5, 7`.
 
 For each prime `\ell` and characteristic `p` this checks:
 

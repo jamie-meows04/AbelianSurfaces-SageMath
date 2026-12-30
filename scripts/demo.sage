@@ -1,6 +1,6 @@
 r"""
 A tour of the library: abelian surfaces, (2,2)-isogenies, the IKO
-correspondence, KLPT², genus-2 CGL hashes and SPC-Sign
+correspondence, KLPT², genus-2 CGL hashes and SPCsign
 
 Each section prints what it computes and checks it with ``assert``.
 The whole demo takes ~10 seconds on a basic laptop.
@@ -217,7 +217,7 @@ print(f"Ohashi–Onuki attack on {H}:")
 print(f"Messages {concat(m1)} and {concat(m2)} have the same hash")
 
 # ---------------------------------------------------------------------------
-section("8. Short polarised connections and SPC-Sign (spcsign)")
+section("8. Short polarised connections and SPCsign (spcsign)")
 
 # p = 2^127 - 1 and secret walks of n = 123 (2,2)-steps,
 # the largest n with 2^n <= p/8
