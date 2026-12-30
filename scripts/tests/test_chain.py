@@ -32,8 +32,8 @@ import time
 
 from sage.all import GF, EllipticCurve, Integer, polygen, set_random_seed
 
-from abelian_surface.abelian_surface import (
-    EllipticProduct, AbelianSurface)
+from abelian_surface.abelian_surface import AbelianSurface
+from abelian_surface.elliptic_product import EllipticProduct
 from test_isogenies import random_divisor
 
 QUICK = 'quick' in sys.argv
@@ -197,7 +197,7 @@ def run():
             E2.change_ring(F.extension(2, 'ζ'))) if E1.j_invariant() == \
             E2.j_invariant() else []
         agree = tot = 0
-        for K in A.max_iso_22_subgroup_gens():
+        for K in A.isogeny22_kernels():
             if A._product_kernel(K) is not None:
                 continue
             (P1, Q1), (P2, Q2) = K

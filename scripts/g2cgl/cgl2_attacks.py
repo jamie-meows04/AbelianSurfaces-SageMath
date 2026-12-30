@@ -52,7 +52,7 @@ their digits collide.
 Only `2`-torsion is needed. The kernel of `\varphi_1'` is found among the
 `15` kernels of `\mathcal{A}` contained in `K[2]`. The kernel of
 `\varphi_2'` contains `\varphi_1'(K[2])`, of order `2`, which lies in the
-kernel of the dual of `\varphi_1'`; this leaves two candidates, and the right
+kernel of the dual of `\varphi_1'`. This leaves two candidates, and the right
 one is the one whose codomain is isomorphic to `\mathcal{A}_2`.
 
 This works from any vertex, in polynomial time, and does not need any
@@ -121,8 +121,9 @@ from sage.structure.element import Matrix
 from sage.structure.sage_object import SageObject
 
 from abelian_surface.abelian_surface import (
-    AbelianSurface, AbelianSurfaceHom, EllipticCurvePoint, EllipticProduct,
-    FieldElt, Int, KernelGens, Mat)
+    AbelianSurface, AbelianSurfaceHom, EllipticCurvePoint, FieldElt, Int,
+    KernelGens, Mat)
+from abelian_surface.elliptic_product import EllipticProduct
 from klpt2.cdklpt import KLPT2
 from klpt2.iko import IKO
 
@@ -308,7 +309,7 @@ class FlynnTiAttack(SageObject):
           kernel) the surface to start from and the kernel of the dual of the
           step leading to it
 
-        OUTPUT: an iterator of lists of at least two pairs of digits; each
+        OUTPUT: an iterator of lists of at least two pairs of digits. Each
         `(4,2,2)`-isogeny is listed once
 
         EXAMPLES::
@@ -392,7 +393,7 @@ class KLPT2Collision(SageObject):
     `2^e`, whose kernel generically has three generators, so it is not a
     good chain. It factors as `\gamma = \gamma_2 \gamma_1`, where both
     `\gamma_1: \lambda_1 \to \lambda` and `\gamma_2: \lambda \to \lambda_1`
-    are good chains; then `\gamma_1` and the dual `\tilde\gamma_2 = 2^{n_2}
+    are good chains. Then `\gamma_1` and the dual `\tilde\gamma_2 = 2^{n_2}
     \gamma_2^{-1}` are two different good chains from `\lambda_1` with the
     same codomain `\lambda`: the algebraic version of a collision.
 
@@ -400,15 +401,15 @@ class KLPT2Collision(SageObject):
     from the `35` matrices of :attr:`IKO.matrices22`: each step must divide
     the rest of `\gamma`, be polarised from the current polarisation, and
     meet the kernel of the dual of the previous step trivially. The first
-    step is chosen among the (at most `3`) candidates in `(\ker\gamma)[2]`;
-    the greedy walk stops at the first length at which the rest of `\gamma`
+    step is chosen among the (at most `3`) candidates in `(\ker\gamma)[2]`.
+    The greedy walk stops at the first length at which the rest of `\gamma`
     is a good chain, i.e. its kernel modulo `2` has rank `2`.
 
     Everything is linear algebra on `\mathcal{A}_0[2]` and does not depend on
     the size of `e`. Turning the two chains into the digits of the hash
     would need their kernels on the actual surfaces, in
     `\mathcal{A}_1[2^{n}]` with `n` far above the rational `2`-power
-    torsion (see the module documentation); this is not done here.
+    torsion (see the module documentation). This is not done here.
 
     INPUT:
 
@@ -418,7 +419,7 @@ class KLPT2Collision(SageObject):
 
     - ``D0`` -- (default: ``None``) a matrix whose kernel modulo `2` is the
       kernel of the dual of the step leading to the start (e.g. the last
-      step of the set-up); the first step of both chains must meet it
+      step of the set-up). The first step of both chains must meet it
       trivially
 
     EXAMPLES::
@@ -800,7 +801,7 @@ class OhashiOnukiAttack(SageObject):
     \mid p + 1`, is implemented. This needs `N_1 N_2 > p`, and enough
     endomorphisms of degree `N_1 N_2`: roughly `2^{2e} \gtrsim 2^{3d} p`
     ([OO2025]_, Section 5). The general attack works over `\GF{p^{r}}` and
-    finishes with a meet-in-the-middle search; this is not done here.
+    finishes with a meet-in-the-middle search. This is not done here.
 
     INPUT:
 
@@ -902,7 +903,7 @@ class OhashiOnukiAttack(SageObject):
             matrix.identity(R, 2), Mi, Mj, Mi * Mj)
         #: the 6 automorphisms (-ζ)^k of E0
         self._units: list[Matrix] = [(-Mζ) ** k for k in range(6)]
-        # The splitting of the start and the gluing ψ: Ea × Eb → C0.
+        # the splitting of the start and the gluing ψ: Ea × Eb → C0.
         A = H.start()
         σ0 = A.isogeny22(H.start_dual_kernel()[:2])
         B = σ0.codomain()
@@ -1117,7 +1118,7 @@ class OhashiOnukiAttack(SageObject):
                 X = φ(X)
             return X
 
-        # The first step: the kernel of ψ in B[2] is a graph modulo 2.
+        # the first step: the kernel of ψ in B[2] is a graph modulo 2.
         T = [2 ** (e - 1) * P0, 2 ** (e - 1) * Q0]
         M = None
         for a, b, c, f in product(range(2), repeat=4):
@@ -1235,7 +1236,7 @@ class OhashiOnukiAttack(SageObject):
             sage: set_random_seed(0)
             sage: K = attack.kani_kernel(*attack.find_endomorphism())
             sage: attack._B.isogeny(K).codomain()
-            The Cartesian product of (...)
+            Product of ...
         """
         s, k1, k2 = σ
         N1 = self._N[0]
@@ -1307,7 +1308,7 @@ class OhashiOnukiAttack(SageObject):
         padding ([OO2025]_, Algorithm 3).
 
         The first message walks to the Jacobian `\mathcal{C}` two steps
-        before the product at the end of a Kani isogeny; the second one
+        before the product at the end of a Kani isogeny. The second one
         continues to the last Jacobian `\mathcal{B}` and back to a surface
         isomorphic to `\mathcal{C}` (see :class:`OhashiOnukiAttack`). The
         attack is restarted with a new endomorphism, up to ``tries`` times,
@@ -1318,7 +1319,7 @@ class OhashiOnukiAttack(SageObject):
 
         - ``tries`` -- integer (default: ``10``)
 
-        OUTPUT: a pair of digit tuples; the first is a prefix of the second
+        OUTPUT: a pair of digit tuples. The first is a prefix of the second
 
         EXAMPLES::
 

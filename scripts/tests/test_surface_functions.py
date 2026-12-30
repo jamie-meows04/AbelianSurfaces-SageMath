@@ -29,8 +29,9 @@ import time
 from sage.all import (GF, EllipticCurve, Integer, ZZ, Zmod, identity_matrix,
                       matrix, polygen, set_random_seed)
 
-from abelian_surface.abelian_surface import (
-    EllipticProduct, HyperellipticJacobian_g2_generic as Jac)
+from abelian_surface.jacobian_g2 import JacobianG2 as Jac
+from abelian_surface.elliptic_product import EllipticProduct
+from abelian_surface.abelian_surface_hom import AbelianSurfaceIsomorphism
 from test_isogenies import field, special_divisors
 
 FAILURES = []
@@ -79,7 +80,7 @@ def superspecial_setup(p=6143):
     E3 = E.isogeny(T).codomain()
     A = EllipticProduct(E, E)
     A.frobenius_polynomial()
-    γ = A.isogeny22(A.max_iso_22_subgroup_gens()[-1])
+    γ = A.isogeny22(A.isogeny22_kernels()[-1])
     return F, E, E3, A, γ
 
 
@@ -201,7 +202,7 @@ def run():
     # compatibility through gluing, Richelot, splitting and chains
     compatibility(γ, 8, "gluing")
     kinds = set()
-    for G in J.max_iso_22_subgroup_gens():
+    for G in J.isogeny22_kernels():
         ψ = J.isogeny22(G)
         kind = type(ψ).__name__
         names = [type(ρ).__name__ for ρ in ψ.factors()]
@@ -244,7 +245,7 @@ def run():
                           C())
         check(f"matrix_on_subgroup of {label}: M^T Ω M = {d} Ω and "
               "M maps coordinates", ok)
-    ι = J.isomorphism(J, lambda P: -P)
+    ι = AbelianSurfaceIsomorphism(J, J, lambda P: -P)
     BJ = J.symplectic_torsion_basis(8)
     check("matrix_on_subgroup of -1 is -I",
           ι.matrix_on_subgroup(BJ) == -identity_matrix(Zmod(8), 4))
@@ -296,7 +297,7 @@ def run():
     t = χ.parent().gen()
     χ2 = t ** 4 - a1 * t ** 3 + a2 * t ** 2 - a1 * q * t + q ** 2
     check("frobenius_polynomial agrees with point counts", χ == χ2)
-    φ = S.isogeny22(S.max_iso_22_subgroup_gens()[0])
+    φ = S.isogeny22(S.isogeny22_kernels()[0])
     if φ.codomain().base_ring() is S.base_ring():
         check("frobenius_polynomial passed on by an isogeny",
               φ.codomain().frobenius_polynomial.cache is χ)

@@ -32,8 +32,8 @@ import time
 from sage.all import (GF, EllipticCurve, Integer, polygen, prod, randrange,
                       set_random_seed)
 
-from abelian_surface.abelian_surface import (
-    EllipticProduct, HyperellipticJacobian_g2_generic)
+from abelian_surface.jacobian_g2 import JacobianG2
+from abelian_surface.elliptic_product import EllipticProduct
 
 QUICK = 'quick' in sys.argv
 FAILURES = []
@@ -77,29 +77,29 @@ def test_small_field():
     x = polygen(F)
 
     A, B, C, E = F(3), F(5), F(7), F(1)
-    J = HyperellipticJacobian_g2_generic(
+    J = JacobianG2(
         E * x * (x**2 - A * x + 1) * (x**2 - B * x + C),
         type_1_inv=(A, B, C, E))
     φ = J.richelot22()
     check_saved_kernel(φ, "richelot")
     check_dual(φ, "richelot")
 
-    J = HyperellipticJacobian_g2_generic((x**2 - 2) * (x**2 - 3) * (x**2 - 5))
+    J = JacobianG2((x**2 - 2) * (x**2 - 3) * (x**2 - 5))
     φ = J.split22((x**2 - 2, x**2 - 3, x**2 - 5))
     check_saved_kernel(φ, "splitting")
     check_dual(φ, "splitting")
 
-    J = HyperellipticJacobian_g2_generic(x**5 - x)
+    J = JacobianG2(x**5 - x)
     check_dual(J.isogeny22((x, x**2 - 1)), "degree-5 model")
 
-    J = HyperellipticJacobian_g2_generic(x**6 + 2 * x**5 + 3 * x + 7)
-    for i, K in enumerate(J.max_iso_22_subgroup_gens()[:2 if QUICK else 6]):
+    J = JacobianG2(x**6 + 2 * x**5 + 3 * x + 7)
+    for i, K in enumerate(J.isogeny22_kernels()[:2 if QUICK else 6]):
         check_dual(J.isogeny22(K), f"Jacobian over an extension {i}")
 
     E1 = EllipticCurve(F, [-1, 0])
     E2 = EllipticCurve(F, [0, -1, 0, -4, 4])
     AA = EllipticProduct(E1, E2)
-    for i, K in enumerate(AA.max_iso_22_subgroup_gens()):
+    for i, K in enumerate(AA.isogeny22_kernels()):
         φ = AA.isogeny22(K)
         check_saved_kernel(φ, f"product kernel {i}")
         check_dual(φ, f"product kernel {i} "
@@ -112,7 +112,7 @@ def test_small_field():
 
     E3 = EllipticCurve(F, [ω, 1])
     A3 = EllipticProduct(E1, E3)
-    for i, K in enumerate(A3.max_iso_22_subgroup_gens()[:2 if QUICK else 6]):
+    for i, K in enumerate(A3.isogeny22_kernels()[:2 if QUICK else 6]):
         check_dual(A3.isogeny22(K), f"product over an extension {i}")
 
 
@@ -122,13 +122,13 @@ def test_large_field():
     x = polygen(F)
     for trial in range(1 if QUICK else 3):
         f = prod(x - F.random_element() for _ in range(6))
-        J = HyperellipticJacobian_g2_generic(f)
-        check_dual(J.isogeny22(J.max_iso_22_subgroup_gens()[0]),
+        J = JacobianG2(f)
+        check_dual(J.isogeny22(J.isogeny22_kernels()[0]),
                    f"random Jacobian, p = 2^127 - 1, {trial}")
         f = prod(x**2 - F.random_element() * x + F.random_element()
                  for _ in range(3))
-        J = HyperellipticJacobian_g2_generic(f)
-        check_dual(J.isogeny22(J.max_iso_22_subgroup_gens()[0]),
+        J = JacobianG2(f)
+        check_dual(J.isogeny22(J.isogeny22_kernels()[0]),
                    f"irreducible quadratics, p = 2^127 - 1, {trial}")
 
 

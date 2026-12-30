@@ -4,7 +4,7 @@ Sage code for genus-2 isogeny cryptography.
 
 | Package | Contents |
 |---|---|
-| `abelian_surface/` | `abelian_surface.py` (surfaces, Jacobians, products and their (2,2)-isogenies), `abelian_surface_hom.py` (morphism classes), `third_party/richelot_aux.py` (MIT-licensed copy from Castryck-Decru-SageMath, used by the tests) |
+| `abelian_surface/` | `abelian_surface.py` (base class `AbelianSurface`, type aliases, helpers), `jacobian_g2.py` (class `JacobianG2`: Jacobians of genus-2 curves and their (2,2)-isogenies), `elliptic_product.py` (class `EllipticProduct`: products of elliptic curves and their (2,2)-isogenies), `elliptic_product_point_set.py` (class `EllipticProductPointSet`: their points), `abelian_surface_hom.py` (morphism classes), `third_party/richelot_aux.py` (MIT-licensed copy from Castryck-Decru-SageMath, used by the tests) |
 | `klpt2/` | `iko.py` (class `IKO`: the IKO correspondence, matrices ↔ (2,2)-chains), `cdklpt.py` (class `KLPT2`: the KLPT² algorithm of CDKLPT25) |
 | `spcsign/` | SPC-Sign (short polarised connections): `spc_sign.py` (class `SPC`: instances, key generation, exhaustive search; `Statement`: the integer quadratic system of a public key; `SPCSign`: key generation, signing and verification), the proof system `voleith_z.py` (class `IntSign`: VOLE-in-the-head over Z), SPC-Sign for (𝓁,𝓁)-walks `spc_ell.py` (class `SPCEll`, `StatementEll`) |
 | `g2cgl/` | `cgl2_hash.py` (G2CGL, CDS), `cgl2_attacks.py` (Flynn–Ti, KLPT² collision, Ohashi–Onuki) |
@@ -28,7 +28,8 @@ Modules are imported by package, for example
 
 ```python
 from sage.all import *
-from abelian_surface.abelian_surface import EllipticProduct
+from abelian_surface.jacobian_g2 import JacobianG2
+from abelian_surface.elliptic_product import EllipticProduct
 from klpt2.iko import IKO
 from klpt2.cdklpt import KLPT2
 from g2cgl.cgl2_hash import CDSHash

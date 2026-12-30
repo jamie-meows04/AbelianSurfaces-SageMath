@@ -15,7 +15,7 @@ graph of superspecial principally polarised abelian surfaces over `\GF{p^2}`:
 Both are instances of :class:`GenusTwoCGLHash`. A walk starts at a surface
 `\mathcal{A}_0` together with a `(2,2)`-kernel `D_0` of `\mathcal{A}_0`, which
 is treated as the kernel of the dual of a previous step, as in [CDS2020]_,
-Section 7; the digits of the message then choose the steps. The output is an
+Section 7. The digits of the message then choose the steps. The output is an
 isomorphism invariant of the last surface (see
 :meth:`GenusTwoCGLHash.digest`).
 
@@ -26,27 +26,27 @@ of its dual is `D = \varphi(\mathcal{A}[2])`. A `(2,2)`-subgroup `H` of
 `\mathcal{A}'[2]` is
 
 - the *dual* step if `H = D` (then `\hat\varphi` backtracks);
-- a *bad* step if `H \cap D` has order `2`; then the kernel of the composite
+- a *bad* step if `H \cap D` has order `2`. Then the kernel of the composite
   is isomorphic to `\ZZ/4 \times \ZZ/2 \times \ZZ/2`;
-- a *good* step if `H \cap D = 0`; then the composite is a
+- a *good* step if `H \cap D = 0`. Then the composite is a
   `(4, 4)`-isogeny.
 
 Of the `15` subgroups, `1` is dual, `6` are bad and `8` are good. Flynn and Ti
 [FT2019]_ observed that a `(4, 2, 2)`-isogeny factors in three ways as two
-`(2,2)`-isogenies, which gives collisions of :class:`G2CGLHash`; see the
+`(2,2)`-isogenies, which gives collisions of :class:`G2CGLHash`. See the
 module ``cgl2_attacks``. :class:`CDSHash` forbids bad steps.
 
 .. RUBRIC:: Conventions
 
 The neighbours of a surface are listed in the order of its
-``max_iso_22_subgroup_gens()``, which only depends on the model of the
+``isogeny22_kernels()``, which only depends on the model of the
 surface. The `i`-th allowed neighbour is the `i`-th of those that are allowed.
 Thus the digests do not agree with the ones of [CDS2020]_, whose ordering
 comes from Magma's factorisation.
 
 A message is a non-negative integer `m` or a sequence of digits. An integer
 is turned into digits by :meth:`GenusTwoCGLHash.digits`, least significant
-first; :class:`CDSHash` first multiplies it by `8^{10}`, i.e. pads it with
+first. :class:`CDSHash` first multiplies it by `8^{10}`, i.e. pads it with
 ten zero digits, as in [CDS2020]_.
 
 When a walk reaches a product of elliptic curves, the hash raises a
@@ -108,8 +108,9 @@ from sage.rings.polynomial.polynomial_ring import polygen
 from sage.structure.sage_object import SageObject
 
 from abelian_surface.abelian_surface import (
-    AbelianSurface, AbelianSurfaceHom, EllipticProduct,
-    HyperellipticJacobian_g2_generic, Int, KernelGens, SurfacePoint)
+    AbelianSurface, AbelianSurfaceHom, Int, KernelGens, SurfacePoint)
+from abelian_surface.jacobian_g2 import JacobianG2
+from abelian_surface.elliptic_product import EllipticProduct
 
 #: the three non-zero points of a `(2,2)`-subgroup
 Subgroup22: TypeAlias = tuple[SurfacePoint, SurfacePoint, SurfacePoint]
@@ -128,10 +129,10 @@ class GenusTwoCGLHash(SageObject):
     INPUT:
 
     - ``A`` -- a superspecial :class:`AbelianSurface` over `\GF{p^2}` whose
-      `2`-torsion is rational; the start of the walks
+      `2`-torsion is rational. The start of the walks
 
     - ``D`` -- a `(2,2)`-kernel of ``A``, given by two points of order `2` or
-      two polynomials `g_1, g_2` of a quadratic splitting; it is treated as
+      two polynomials `g_1, g_2` of a quadratic splitting. It is treated as
       the kernel of the dual of a step leading to ``A``, so the first step of
       a walk must not be ``D`` (and, for :class:`CDSHash`, must meet it
       trivially)
@@ -143,14 +144,14 @@ class GenusTwoCGLHash(SageObject):
 
         sage: F.<ω> = GF(419^2)
         sage: x = polygen(F)
-        sage: J = HyperellipticJacobian_g2_generic(x^5 + 1)
-        sage: H = G2CGLHash(J, J.max_iso_22_subgroup_gens()[0])
+        sage: J = JacobianG2(x^5 + 1)
+        sage: H = G2CGLHash(J, J.isogeny22_kernels()[0])
         sage: H.start().is_superspecial()
         True
 
     TESTS::
 
-        sage: GenusTwoCGLHash(J, J.max_iso_22_subgroup_gens()[0])
+        sage: GenusTwoCGLHash(J, J.isogeny22_kernels()[0])
         Traceback (most recent call last):
         ...
         NotImplementedError: use G2CGLHash or CDSHash
@@ -286,9 +287,9 @@ class GenusTwoCGLHash(SageObject):
 
             sage: F.<ω> = GF(419^2)
             sage: x = polygen(F)
-            sage: J = HyperellipticJacobian_g2_generic(x^5 + 1)
+            sage: J = JacobianG2(x^5 + 1)
             sage: P, Q, R = GenusTwoCGLHash.subgroup(
-            ....:     J.max_iso_22_subgroup_gens()[0])
+            ....:     J.isogeny22_kernels()[0])
             sage: P + Q == R
             True
         """
@@ -316,7 +317,7 @@ class GenusTwoCGLHash(SageObject):
             sage: A, D = H.start(), H.start_dual_kernel()
             sage: sorted(GenusTwoCGLHash.intersection_order(
             ....:     GenusTwoCGLHash.subgroup(K), D)
-            ....:     for K in A.max_iso_22_subgroup_gens())
+            ....:     for K in A.isogeny22_kernels())
             [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 3]
         """
         return Integer(len([P for P in S if P in D]))
@@ -389,8 +390,8 @@ class GenusTwoCGLHash(SageObject):
             sage: F.<ω> = GF(419^2)
             sage: x = polygen(F)
             sage: f = x^6 + 3*x^5 + 7*x + ω
-            sage: J = HyperellipticJacobian_g2_generic(f)
-            sage: J2 = HyperellipticJacobian_g2_generic(f(2*x + 1) * 5)
+            sage: J = JacobianG2(f)
+            sage: J2 = JacobianG2(f(2*x + 1) * 5)
             sage: GenusTwoCGLHash.digest(J) == GenusTwoCGLHash.digest(J2)
             True
             sage: GenusTwoCGLHash.digest(J)[0]
@@ -398,7 +399,7 @@ class GenusTwoCGLHash(SageObject):
 
         The curve `y^2 = x^5 + 1` has `I_2 = I_4 = I_6 = 0`::
 
-            sage: J = HyperellipticJacobian_g2_generic(x^5 + 1)
+            sage: J = JacobianG2(x^5 + 1)
             sage: GenusTwoCGLHash.digest(J)
             (4,)
 
@@ -426,7 +427,7 @@ class GenusTwoCGLHash(SageObject):
         Return the allowed next steps from ``A``, after a step whose dual has
         kernel ``D``.
 
-        The steps are the entries of ``A.max_iso_22_subgroup_gens()`` that are
+        The steps are the entries of ``A.isogeny22_kernels()`` that are
         allowed, in that order. Subclasses implement this.
 
         INPUT:
@@ -551,7 +552,7 @@ class G2CGLHash(GenusTwoCGLHash):
 
     Each step is one of the `14` neighbours other than the dual of the previous
     step. This hash has collisions coming from `(4,2,2)`-isogenies
-    [FT2019]_; see ``cgl2_attacks.FlynnTiAttack``.
+    [FT2019]_. See ``cgl2_attacks.FlynnTiAttack``.
 
     INPUT: see :class:`GenusTwoCGLHash`
 
@@ -574,8 +575,8 @@ class G2CGLHash(GenusTwoCGLHash):
 
         The curve is superspecial for `p \equiv 4 \pmod 5`, and then its
         Weierstraß points are defined over `\GF{p^2}`. Takashima's walks start
-        at this curve with no previous step; here, as in [CDS2020]_, the
-        first kernel of ``max_iso_22_subgroup_gens()`` is treated as the dual
+        at this curve with no previous step. Here, as in [CDS2020]_, the
+        first kernel of ``isogeny22_kernels()`` is treated as the dual
         of a previous step, so that every step has `14` choices.
 
         INPUT:
@@ -601,8 +602,8 @@ class G2CGLHash(GenusTwoCGLHash):
             raise ValueError("p must be a prime with p = 4 mod 5")
         F = GF(p ** 2, 'ω')
         x = polygen(F)
-        J = HyperellipticJacobian_g2_generic(x ** 5 + 1)
-        return cls(J, J.max_iso_22_subgroup_gens()[0])
+        J = JacobianG2(x ** 5 + 1)
+        return cls(J, J.isogeny22_kernels()[0])
 
     def allowed(self, A: AbelianSurface, D: Subgroup22) -> list[KernelGens]:
         r"""
@@ -620,7 +621,7 @@ class G2CGLHash(GenusTwoCGLHash):
             ....:  for K in Ks].count(1)
             6
         """
-        return [K for K in A.max_iso_22_subgroup_gens()
+        return [K for K in A.isogeny22_kernels()
                 if self.intersection_order(self.subgroup(K), D) != 3]
 
 
@@ -670,7 +671,7 @@ class CDSHash(GenusTwoCGLHash):
             True
             sage: D = H.start_dual_kernel()
             sage: H.start().isogeny22(D[:2]).codomain()
-            The Cartesian product of (...)
+            Product of ...
 
         TESTS::
 
@@ -684,7 +685,7 @@ class CDSHash(GenusTwoCGLHash):
             raise ValueError("p must be a prime with p = 5 mod 6")
         F = GF(p ** 2, 'ω')
         x = polygen(F)
-        J = HyperellipticJacobian_g2_generic(
+        J = JacobianG2(
             x * (x - 1) * (x + 1) * (x - 2) * (x - F(1) / 2))
         return cls(J, (x ** 2 - 1, x ** 2 - 2 * x), padding=padding)
 
@@ -701,5 +702,5 @@ class CDSHash(GenusTwoCGLHash):
             sage: len(H.allowed(A, D))
             8
         """
-        return [K for K in A.max_iso_22_subgroup_gens()
+        return [K for K in A.isogeny22_kernels()
                 if not self.intersection_order(self.subgroup(K), D)]

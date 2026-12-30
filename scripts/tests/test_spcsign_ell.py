@@ -16,7 +16,7 @@ For each prime `\ell` and characteristic `p` this checks:
 - signatures (:class:`~spcsign.voleith_z.IntSign`): a valid signature
   verifies; a wrong message, a wrong witness, a witness correct only modulo
   the check prime, a tampered correction and a changed counter are all
-  rejected; the witness of a key for another prime `\ell'` does not sign
+  rejected. The witness of a key for another prime `\ell'` does not sign
   for `\ell`;
 - at the toy prime, the exhaustive search
   :meth:`~spcsign.spc_sign.SPC.connections` finds the secret, and the number of
@@ -26,7 +26,7 @@ Usage::
 
     sage tests/test_spcsign_ell.py [quick]
 
-- ``quick``: only the toy prime `p = 1019`; otherwise also `p = 2^{61} - 1`
+- ``quick``: only the toy prime `p = 1019`. Otherwise also `p = 2^{61} - 1`
   and `p = 2^{127} - 1`.
 """
 

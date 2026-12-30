@@ -6,15 +6,16 @@ trd tr(X* μ X)) with f_j(w) = t_j for the 6 integer quadratic equations of
 φ* μ φ = 2^n μ0.
 
 The earlier proofs worked in a field F_q and needed q > 2^n plus a range
-proof, so that the equations mod q held over Z; every committed digit then
+proof, so that the equations mod q held over Z. Every committed digit then
 cost log2 q bits. Here the witness commitment itself is over Z:
 
-- VOLE-in-the-head over Z. In repetition t each of N parties has a seed
-  giving integers r_ti in [0, R); u_t = sum_i r_ti and v_t = sum_i i r_ti.
+- VOLE-in-the-head [VOLEitH2023]_ over Z. In repetition t each of N parties
+  has a seed giving integers r_ti in [0, R); u_t = sum_i r_ti and
+  v_t = sum_i i r_ti.
   For the hidden party Δ_t the verifier computes, from the other seeds,
   K_t = sum_{i != Δ_t} (Δ_t - i) r_ti = Δ_t u_t - v_t, an identity over Z.
   The corrections c_0 = w - u_1 and c_t = u_1 - u_t (t >= 2) are sent in
-  clear; they are integers of about log2 R + log2 N bits, not log2 q.
+  clear. They are integers of about log2 R + log2 N bits, not log2 q.
   With Δ = sum_t Δ_t N^(t-1) and V = sum_t N^(t-1) v_t this gives one
   integer VOLE K_w = Δ w - V with Δ uniform in [0, N^τ).
 - Check modulo a fixed public prime ℓ. The verifier rejects corrections
@@ -23,7 +24,7 @@ cost log2 q bits. Here the witness commitment itself is over Z:
   bound D computed from the public forms, and ℓ is the first prime above
   max(2D, 2^128, N^τ): an equation that holds mod ℓ holds over Z. The
   prover proves sum_j σ_j (f_j(w) - t_j) = 0 mod ℓ with one degree-2
-  QuickSilver check (two elements of F_ℓ), with σ_j uniform in F_ℓ,
+  QuickSilver check [QS2021]_ (two elements of F_ℓ), with σ_j uniform in F_ℓ,
   derived after the commitments.
 
 No range proof is needed: any integer w with f_j(w) = t_j over Z is a
@@ -43,22 +44,32 @@ mod ℓ, and the masks are exactly uniform. Their corrections cost log2 ℓ
 bits each. The two masks cannot be merged: with one mask, the difference
 of the two masked values is a quadratic expression in w.
 
-VOLE consistency check (as in FAEST): a prover could send corrections c_t
-that do not align the repetitions, so that K is not of the form Δ u - V for
-a single u; the QuickSilver polynomial is then multivariate in the small
-Δ_t and could vanish with probability about 1/N. So, with a random hash
-h mod ℓ chosen after the commitments, the prover also sends ũ = h·u_1 and
+VOLE consistency check (as in FAEST [FAEST]_): a prover could send
+corrections c_t that do not align the repetitions, so that K is not of the
+form Δ u - V for a single u. The QuickSilver polynomial is then multivariate in
+the small Δ_t and could vanish with probability about 1/N. So, with a random
+hash h mod ℓ chosen after the commitments, the prover also sends ũ = h·u_1 and
 ṽ_t = h·v_t (masked by the second mask) and the verifier checks
 h·K'_t = Δ_t ũ - ṽ_t mod ℓ for every repetition.
 
-Grinding (as in FAEST): the challenge Δ is derived from
+Grinding (as in FAEST [FAEST]_): the challenge Δ is derived from
 g = H(h_2, ctr), and the signer increments the 32-bit counter ctr until the
 first ``grind`` bits of g are zero (2^grind hashes on average). A forger
 must pay the same factor for every challenge it tries, so cheating costs
 about 2^(τ log2 N + grind - 1) hashes, and τ = ⌈(128 - grind) / log2 N⌉
 keeps the level of the version without grinding. After an abort the signer
-starts again with fresh seeds; it must not continue with the next counter,
+starts again with fresh seeds. It must not continue with the next counter,
 because that would open the rejected party's share.
+
+REFERENCES:
+
+- [VOLEitH2023]_ C. Baum et al., *Publicly verifiable zero-knowledge and
+  post-quantum signatures from VOLE-in-the-head*. In: CRYPTO 2023, LNCS 14085,
+  581--615. :doi:`10.1007/978-3-031-38554-4_19`.
+- [QS2021]_ K. Yang, P. Sarkar, C. Weng and X. Wang, *QuickSilver: efficient
+  and affordable zero-knowledge proofs for circuits and polynomials over any
+  field*. In: ACM CCS 2021, 2986--3001. :doi:`10.1145/3460120.3484556`.
+- [FAEST]_ The FAEST signature scheme, https://faest.info.
 
 Usage::
 
@@ -196,7 +207,7 @@ class IntSign:
 
     # --- prover ---------------------------------------------------------
     def sign(self, msg, w, salt=b'', zk=True):
-        """Sign; ``zk=False`` skips the aborts (a cheater need not abort)."""
+        """Sign. ``zk=False`` skips the aborts (a cheater need not abort)."""
         N, τ, B, L, m, ell = self.N, self.tau, self.B, self.L, self.m, self.ell
         lo = 2 ** (B - 1)
         for attempt in range(1000):
@@ -222,7 +233,8 @@ class IntSign:
             h1 = H(msg, coms, c0, ct)
             σ = self.sigma(h1)
             V = [sum(N ** t * v[t][k] for t in range(τ)) for k in range(L)]
-            # x_k(Δ) = w_k Δ - V_k; coefficients of Δ^1 and Δ^0
+            # x_k(Δ) = w_k Δ - V_k
+            # coefficients of Δ^1 and Δ^0
             A1 = A0 = 0
             for j in range(6):
                 for (i, l), c in self.st.C[j].items():
@@ -238,8 +250,8 @@ class IntSign:
             while (g := self.ground(h2, ctr)) is None:
                 ctr += 1
             Δt = self.deltas(g)
-            # Fiat--Shamir with aborts on the hidden parties' values; an
-            # abort restarts with fresh seeds, never with the next counter
+            # Fiat--Shamir with aborts on the hidden parties' values.
+            # An abort restarts with fresh seeds, never with the next counter.
             ok = all(-(2 ** (B + κ)) + lo <= w[k] - r[t][Δt[t]][k] <= -lo
                      for t in range(τ) for k in range(m))
             if zk and not ok:
@@ -304,8 +316,8 @@ class IntSign:
         """Signature size in bits, with a seed tree.
 
         Witness corrections c_0 and c_t (cbits each), mask corrections in
-        c_t (log2 ℓ each); per repetition a seed-tree path (λ log2 N), the
-        hidden party's commitment (2λ) and ṽ_t; once the two QuickSilver
+        c_t (log2 ℓ each). Per repetition a seed-tree path (λ log2 N), the
+        hidden party's commitment (2λ) and ṽ_t. Once the two QuickSilver
         values, ũ, h_2 and the counter. For other N or grind, ℓ is the one
         those parameters would need.
         """

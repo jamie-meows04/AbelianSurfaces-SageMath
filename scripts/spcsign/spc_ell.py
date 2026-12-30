@@ -14,7 +14,7 @@ is a connection of degree `2^n`. :class:`SPCEll` does the same with
 The statement proved by a signature has the same shape for every `\ell`
 (six integer quadratic equations in the sixteen coordinates of
 `\varphi`), so the zero-knowledge proof needs only the new target
-`\ell^k \mu_0` and the bound on the witness that comes with it; see
+`\ell^k \mu_0` and the bound on the witness that comes with it. See
 :class:`StatementEll` and :func:`public_bound_ell`.
 
 The `(\ell,\ell)`-steps from `\mathcal{A}_0` are found without curves. For
@@ -81,18 +81,18 @@ class SPCEll(SPC):
 
     - ``ell`` -- a prime `\ell \ne p`
 
-    - ``k`` -- (default: ``None``) positive integer; secret walks have `k`
-      `(\ell,\ell)`-steps; if ``None``, :meth:`default_steps`
+    - ``k`` -- (default: ``None``) positive integer. Secret walks have `k`
+      `(\ell,\ell)`-steps. If ``None``, :meth:`default_steps`
 
-    - ``base`` -- (default: ``None``) principal polarisation `\mu_0`; if
+    - ``base`` -- (default: ``None``) principal polarisation `\mu_0`. If
       ``None``, the end of a public random walk of ``base_steps`` steps
       from `I_2`
 
-    - ``base_steps`` -- (default: ``None``) length of that walk; if
+    - ``base_steps`` -- (default: ``None``) length of that walk. If
       ``None``, twice the number of base-`\ell` digits of `p`
 
     The attribute ``n`` is `k`, so that the methods of :class:`SPC` keep
-    working; :attr:`degree` is `\ell^k`.
+    working. :attr:`degree` is `\ell^k`.
 
     EXAMPLES::
 
@@ -330,7 +330,7 @@ class SPCEll(SPC):
         `(\ell,\ell)`-steps from ``λ``.
 
         Each step is one of :attr:`steps` whose codomain is principally
-        polarised; it is rejected if the composite becomes divisible by
+        polarised. It is rejected if the composite becomes divisible by
         `\ell` (a backtrack). The codomain is reduced with :meth:`reduce`
         after every step.
 
@@ -415,7 +415,7 @@ class StatementEll(Statement):
     a public key ``μ`` of an :class:`SPCEll` instance.
 
     This is :class:`Statement` with the target `\ell^k \mu_0` in place of
-    `2^n \mu_0`; the quadratic forms do not depend on the degree.
+    `2^n \mu_0`. The quadratic forms do not depend on the degree.
 
     EXAMPLES::
 

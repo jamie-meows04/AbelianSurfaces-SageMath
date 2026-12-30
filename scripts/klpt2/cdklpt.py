@@ -33,7 +33,7 @@ The output `\gamma` can be fed into the rest of the library, e.g.
 
 This is a reimplementation of the proof-of-concept code of [CDKLPT2025]_
 (https://github.com/KLPT2/KLPT2, MIT licence, reproduced in the header of
-this file), which has a number of bugs; they are fixed here.
+this file), which has a number of bugs. They are fixed here.
 
 .. RUBRIC:: Conventions
 
@@ -147,13 +147,14 @@ try:
 except ImportError:
     from klpt2.iko import IKO, MatrixEntry, Quaternion, _two_squares
 
-# Real field used for the bounds of lattice enumerations. MPFR has an
-# essentially unbounded exponent range, so huge integers are fine.
+# Real field used for the bounds of lattice enumerations.
+# MPFR has an essentially unbounded exponent range, so huge integers are
+# fine.
 _RR = RealField(64)
 
 
 # ----------------------------------------------------------------------------
-# Number theory helpers
+# number theory helpers
 # ----------------------------------------------------------------------------
 
 def _combination(coeffs: Iterable, elements: Iterable, zero: Any) -> Any:
@@ -210,7 +211,7 @@ class KLPT2(SageObject):
     INPUT:
 
     - ``iko`` -- an :class:`IKO`, giving `p`, `\mathbb{H}_p` and
-      `\mathcal{O}_0`; `p \equiv 3 \pmod 4` is needed
+      `\mathcal{O}_0`. `p \equiv 3 \pmod 4` is needed
 
     - ``ell`` -- (default: `2`) a prime `\ell \ne p`
 
@@ -232,9 +233,9 @@ class KLPT2(SageObject):
         ValueError: 𝓁 must be a prime different from p
     """
 
-    # Extra bits of slack in the exponents: the RepresentInteger and strong
+    # extra bits of slack in the exponents: the RepresentInteger and strong
     # approximation steps of KLPT get about 2^_MARGIN candidates each, and
-    # Theorem 3.12 gets 𝓁^e2 > 2^_TOP_MARGIN * t n(c).
+    # theorem 3.12 gets 𝓁^e2 > 2^_TOP_MARGIN * t n(c).
     _MARGIN = 12
     _TOP_MARGIN = 4
 
@@ -279,8 +280,8 @@ class KLPT2(SageObject):
         self._O0_inverse = ~self.O0.basis_matrix()
         if e_klpt is None:
             # KLPT needs 𝓁^e > p^2 N^2 2^(2 _MARGIN), with N ~ sqrt(p) the
-            # norm of the prime ideal it works with; leave room for N up to
-            # 2^8 sqrt(p).
+            # norm of the prime ideal it works with.
+            # Leave room for N up to 2^8 sqrt(p).
             e_klpt = self._log_ell(p ** 3) + self._log_ell(
                 ZZ(2) ** (2 * self._MARGIN + 16))
         self.e_klpt = ZZ(e_klpt)
@@ -311,7 +312,7 @@ class KLPT2(SageObject):
         if x <= 1:
             return ZZ(0)
         e = ZZ(ceil(log(_RR(x), self.ell)))
-        # Guard against rounding: make 𝓁^e >= x > 𝓁^(e-1) exact.
+        # guard against rounding: make 𝓁^e >= x > 𝓁^(e-1) exact.
         while self.ell ** e < x:
             e += 1
         while e > 0 and self.ell ** (e - 1) >= x:
@@ -319,7 +320,7 @@ class KLPT2(SageObject):
         return e
 
     # ------------------------------------------------------------------
-    # Quaternion and matrix helpers
+    # quaternion and matrix helpers
     # ------------------------------------------------------------------
 
     def coordinates(self, x: Quaternion) -> Vector_rational_dense:
@@ -331,7 +332,7 @@ class KLPT2(SageObject):
 
         - ``x`` -- an element of `\mathbb{H}_p`
 
-        OUTPUT: a vector over `\QQ`; it is integral iff `x \in \mathcal{O}_0`
+        OUTPUT: a vector over `\QQ`. It is integral iff `x \in \mathcal{O}_0`
 
         EXAMPLES::
 
@@ -388,7 +389,7 @@ class KLPT2(SageObject):
         \mathrm{tr}(\bar a b \bar d c)` of `φ = \begin{pmatrix} a & b \\ c &
         d \end{pmatrix}`.
 
-        This is Lemma 2.9 of [CDKLPT2025]_; it equals ``IKO.deg(φ)``. For a
+        This is Lemma 2.9 of [CDKLPT2025]_. It equals ``IKO.deg(φ)``. For a
         matrix in `\mathrm{M}_2(\mathcal{O}_0)` it is the degree of the
         corresponding endomorphism of `\mathcal{A}_0` (Corollary 2.10).
 
@@ -511,7 +512,7 @@ class KLPT2(SageObject):
         return ZZ(s * t - r.reduced_norm())
 
     # ------------------------------------------------------------------
-    # One-dimensional KLPT
+    # one-dimensional KLPT
     # ------------------------------------------------------------------
 
     def represent_integer(self, M: Integer, tries: int = 10000
@@ -579,8 +580,8 @@ class KLPT2(SageObject):
 
         Usually `k = 0` (the "equivalent prime ideal" of KLPT). Allowing `k >
         0` matters when the norm form of `I` only takes even values below
-        about `p / n(I)`, as for many ideals of small norm when `\ell = 2`;
-        then :meth:`_klpt` works with the `q`-part of `J`.
+        about `p / n(I)`, as for many ideals of small norm when `\ell = 2`.
+        Then :meth:`_klpt` works with the `q`-part of `J`.
 
         Used by :meth:`klpt`.
 
@@ -597,9 +598,9 @@ class KLPT2(SageObject):
         nI = ZZ(I.norm())
         basis = I.reduced_basis()
         bad = 2 * self.ell * self.p
-        # 2 n(sum v_m b_m) = sum T_mn v_m v_n with T_mn = tr(b_m conj(b_n)),
-        # an integer as I is integral, so the norms need no quaternion
-        # arithmetic; δ is built only when it is kept.
+        # 2 n(sum v_m b_m) = sum T_mn v_m v_n with T_mn = tr(b_m conj(b_n)), an
+        # integer as I is integral, so the norms need no quaternion arithmetic.
+        # δ is built only when it is kept.
         T = [[int((b * c.conjugate()).reduced_trace()) for c in basis]
              for b in basis]
         (t00, t01, t02, t03), (_, t11, t12, t13), (_, _, t22, t23), \
@@ -703,7 +704,7 @@ class KLPT2(SageObject):
             [(-3, 0), (-1, -2), (-1, 0), (-1, 2), (1, -2), (1, 0), (1, 2),
              (3, 0)]
         """
-        # Lagrange--Gauss reduction of the basis.
+        # lagrange--gauss reduction of the basis.
         (b1, b2) = basis
 
         def dot(v, w):
@@ -720,13 +721,14 @@ class KLPT2(SageObject):
             if norm(b2) >= norm(b1):
                 break
             b1, b2 = b2, b1
-        # P = center + k1 b1 + k2 b2; Gram--Schmidt b2* = b2 - mu b1.
+        # P = center + k1 b1 + k2 b2
+        # gram--schmidt b2* = b2 - mu b1
         n1 = _RR(norm(b1))
         mu = _RR(dot(b1, b2)) / n1
         b2s = (_RR(b2[0]) - mu * b1[0], _RR(b2[1]) - mu * b1[1])
         n2s = b2s[0] ** 2 + b2s[1] ** 2
         cx, cy = _RR(center[0]), _RR(center[1])
-        # Coordinates of -center: -center = c1 b1 + c2 b2.
+        # coordinates of -center: -center = c1 b1 + c2 b2.
         c2 = -(cx * b2s[0] + cy * b2s[1]) / n2s
         c1 = -(cx * b1[0] + cy * b1[1]) / n1 - mu * c2
         R2 = _RR(radius2)
@@ -758,10 +760,10 @@ class KLPT2(SageObject):
         [CDKLPT2025]_ (Remark 2.2): equivalently, `I \bar\omega / n(I)` is a
         left ideal of norm exactly `\ell^e` equivalent to `I`. The steps are:
         replace `I` by an equivalent ideal `J = I \bar\delta / n(I)` of prime
-        norm `N`; find `\theta` of norm `N \ell^{e_0}`
+        norm `N`. Find `\theta` of norm `N \ell^{e_0}`
         (:meth:`represent_integer`) and `\nu = j(C + Di)` with `\theta\nu \in
         J` modulo `N`; lift `\nu` to `\nu'` of norm `\ell^{e_1}` by strong
-        approximation, with `e_0 + e_1 = e`; return `\theta \nu' \delta / N`.
+        approximation, with `e_0 + e_1 = e`. Return `\theta \nu' \delta / N`.
 
         For some ideals, e.g., many of small norm when `\ell = 2`, all
         equivalent ideals of norm below about `p` have even norm, since
@@ -780,7 +782,7 @@ class KLPT2(SageObject):
         This raises a :exc:`RuntimeError` if no solution is found: if ``e``
         is too small, or for the rare ideal classes in which every ideal of
         norm prime to `2p` below about `p` has a square factor (e.g., when
-        `\ZZ[i] \cdot 25 \subset I` gives the only short vectors); a larger
+        `\ZZ[i] \cdot 25 \subset I` gives the only short vectors). A larger
         ``e``, by about `\log_\ell p`, then works.
 
         EXAMPLES::
@@ -832,9 +834,9 @@ class KLPT2(SageObject):
         for δ, k, q in self._prime_norm_elements(I):
             if k > e:
                 continue
-            # J = I δbar / n(I) has norm 𝓁^k q. If β lies in the q-part
-            # J + q O0 of J, then 𝓁^k β lies in J, and ω = 𝓁^k β δ / n(J)
-            # in I.
+            # J = I δbar / n(I) has norm 𝓁^k q.
+            # If β lies in the q-part J + q O0 of J, then 𝓁^k β lies in J,
+            # and ω = 𝓁^k β δ / n(J) in I.
             J = I * (δ.conjugate() / nI)
             Jq = J if k == 0 else self.O0.left_ideal(list(J.basis()) + [q])
             β = self._klpt_prime(Jq, q, e - k)
@@ -911,7 +913,7 @@ class KLPT2(SageObject):
         return None
 
     # ------------------------------------------------------------------
-    # Section 3.2: controlling the reduced norm
+    # section 3.2: controlling the reduced norm
     # ------------------------------------------------------------------
 
     def complete_matrix(self, a: Quaternion, c: Quaternion,
@@ -962,7 +964,7 @@ class KLPT2(SageObject):
         nc = ZZ(c.reduced_norm())
         if gcd(ZZ(a.reduced_norm()), nc) != 1:
             raise ValueError("n(a) and n(c) must be coprime")
-        # The left ideal conjugate to the right ideal n(c) O0 + a cbar O0.
+        # the left ideal conjugate to the right ideal n(c) O0 + a cbar O0.
         I = self.O0.left_ideal([self.Hp(nc), c * a.conjugate()])
         assert I.norm() == nc
         ω = self.klpt(I, e).conjugate()
@@ -982,7 +984,7 @@ class KLPT2(SageObject):
         return φ
 
     # ------------------------------------------------------------------
-    # Section 3.3: reduction of the matrix λ
+    # section 3.3: reduction of the matrix λ
     # ------------------------------------------------------------------
 
     def _gram_matrix(self, λ: Mat) -> Matrix_integer_dense:
@@ -1137,7 +1139,7 @@ class KLPT2(SageObject):
         bounds below the minimum of `K`, which give no vectors, are skipped,
         and the LLL reduction of the form is computed only once. Then
         come the combinations with coefficients in `\{-1, 0, 1\}` of an
-        LLL-reduced basis; they help for forms such as `λ = \begin{pmatrix} s
+        LLL-reduced basis. They help for forms such as `λ = \begin{pmatrix} s
         & s - 1 - \zeta \\ s - 1 - \bar\zeta & s \end{pmatrix}`, whose
         short vectors all have even `K`.
 
@@ -1153,9 +1155,9 @@ class KLPT2(SageObject):
         """
         R = self.s_bound(self.determinant(λ))
         U, Qr = self._reduced_form(λ)
-        # The bounds below the minimum of K give no vectors: start one step
+        # the bounds below the minimum of K give no vectors: start one step
         # below the power of 2 above it (PARI returns the minimum of Qr = 2K
-        # as a real number, hence the extra step).
+        # as a real number, hence the extra step)
         minimum = _RR(pari(Qr).qfminim(None, 0, 2)[1]) / 2
         bound = ZZ(2)
         if minimum > 2:
@@ -1282,14 +1284,15 @@ class KLPT2(SageObject):
                 φ = self.complete_matrix(a, c, e)
             except RuntimeError:
                 continue
-            # Size reduction: with λ_c = [[s, r], [rbar, t]], the upper
-            # right entry of φ_α^* λ_c φ_α is r + α s for φ_α = [[1, α],
-            # [0, 1]]. α rounds the coordinates of r modulo s, up to a small
-            # shift chosen so that the new bottom right entry t' is prime to
-            # 𝓁 s, and for odd 𝓁 also t' n(r') ≡ 2 mod 4 (otherwise the
-            # equation of Theorem 3.12 can have no solution of the shape
-            # used there; for 𝓁 = 2 there is no such obstruction, Remark
-            # 3.13).
+            # Size reduction.
+            # With λ_c = [[s, r], [rbar, t]], the upper right entry of
+            # φ_α^* λ_c φ_α is r + α s for φ_α = [[1, α], [0, 1]].
+            # α rounds the coordinates of r modulo s, up to a small shift
+            # chosen so that the new bottom right entry t' is prime to 𝓁 s,
+            # and for odd 𝓁 also t' n(r') ≡ 2 mod 4.
+            # Otherwise the equation of Theorem 3.12 can have no solution of
+            # the shape used there.
+            # For 𝓁 = 2 there is no such obstruction (Remark 3.13).
             λ_c = IKO.CT(φ) * λ * φ
             s, r, _, t = λ_c.list()
             s = ZZ(s)
@@ -1312,7 +1315,7 @@ class KLPT2(SageObject):
         raise RuntimeError("no suitable first column found")
 
     # ------------------------------------------------------------------
-    # Section 3.4: controlling the top left entry
+    # section 3.4: controlling the top left entry
     # ------------------------------------------------------------------
 
     def _lift_range(self, s: Integer) -> Integer:
@@ -1321,7 +1324,7 @@ class KLPT2(SageObject):
         draws the lifts `c_1, c_2` of points modulo `s`.
 
         The conic modulo `s` has only about `s` points, too few when `s` is
-        small; then `\kappa > 1` gives about `2^{14}` candidates.
+        small. Then `\kappa > 1` gives about `2^{14}` candidates.
 
         Used by :meth:`top_exponent`, :meth:`top_left_power`.
 
@@ -1447,7 +1450,7 @@ class KLPT2(SageObject):
         raise RuntimeError("no solution of the top left equation found")
 
     # ------------------------------------------------------------------
-    # Algorithm 1
+    # algorithm 1
     # ------------------------------------------------------------------
 
     def choose_polarisation(self, λ: Mat, e_top: Integer | None = None,
@@ -1561,7 +1564,7 @@ class KLPT2(SageObject):
             pairs = [(λ, self.iko.I2), (μ, self.iko.I2)]
         else:
             pairs = [self.reduce(λ), self.reduce(μ)]
-        # Lemma 3.2 needs the same top left entry on both sides.
+        # lemma 3.2 needs the same top left entry on both sides.
         e_top = max(self.top_exponent(ν) for ν, _ in pairs)
         tops = []
         φs = []
@@ -1582,7 +1585,7 @@ class KLPT2(SageObject):
         return γ, N
 
     # ------------------------------------------------------------------
-    # Random input
+    # random input
     # ------------------------------------------------------------------
 
     def random_polarisation(self, bits: Integer | None = None

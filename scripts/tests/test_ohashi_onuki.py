@@ -37,7 +37,7 @@ import time
 
 from sage.all import Integer, ZZ, matrix, set_random_seed
 
-from abelian_surface.abelian_surface import EllipticProduct
+from abelian_surface.elliptic_product import EllipticProduct
 from g2cgl.cgl2_attacks import OhashiOnukiAttack
 from g2cgl.cgl2_hash import CDSHash
 

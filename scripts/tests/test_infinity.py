@@ -40,8 +40,8 @@ import time
 
 from sage.all import ZZ, EllipticCurve, polygen, prod, set_random_seed
 
-from abelian_surface.abelian_surface import (
-    EllipticProduct, HyperellipticJacobian_g2_generic as Jac)
+from abelian_surface.jacobian_g2 import JacobianG2 as Jac
+from abelian_surface.elliptic_product import EllipticProduct
 from test_isogenies import (check, field, glued, nonsquare,
                             type_1, FAILURES)
 
@@ -162,7 +162,8 @@ def jac_divisors(J, pts):
         for P in pts:
             out[f'{P} - ∞'] = J(x - P[0], R(P[1]))
     else:
-        # inert: only degree-2 divisors; pair each point with a fixed one
+        # inert: only degree-2 divisors
+        # pair each point with a fixed one
         Q = pts[0]
         for P in pts[1:]:
             if P[0] == Q[0]:
@@ -310,7 +311,7 @@ def run():
         for i in range(3):
             E1, E2 = full_2_torsion(), full_2_torsion()
             A = EllipticProduct(E1, E2)
-            φ = A.gluing22(A.max_iso_22_subgroup_gens()[-1])
+            φ = A.gluing22(A.isogeny22_kernels()[-1])
             JC = φ.codomain()
             anchor(JC, f"gluing22 #{i} codomain")
             pts = product_points(A, 20 if QUICK else 60)

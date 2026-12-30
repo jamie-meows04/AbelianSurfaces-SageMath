@@ -89,7 +89,7 @@ def test_classification(H, n):
     ok = True
     for A, D in walk_vertices(H, random_walk(H, n)):
         counts = sorted(H.intersection_order(H.subgroup(K), D)
-                        for K in A.max_iso_22_subgroup_gens())
+                        for K in A.isogeny22_kernels())
         ok &= counts == [0] * 8 + [1] * 6 + [3]
         ok &= all(2 * P == A() and P != A() for P in D)
     check(f"{H}: 1 dual, 6 bad, 8 good steps ({n} vertices)", ok,

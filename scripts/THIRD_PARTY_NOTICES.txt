@@ -11,8 +11,10 @@ permission notice in its header.
    Copyright (c) 2023 Giacomo Pope, Rémy Oudompheng, Lorenz Panny. MIT License.
    - abelian_surface/third_party/richelot_aux.py: a copy of richelot_aux.py,
      with type annotations added.
-   - abelian_surface/abelian_surface.py: the splitting and gluing
-     (2,2)-isogenies (split22, gluing22) adapt FromJacToProd and FromProdToJac.
+   - abelian_surface/jacobian_g2.py: the splitting (2,2)-isogeny (split22)
+     adapts FromJacToProd.
+   - abelian_surface/elliptic_product.py: the gluing (2,2)-isogeny (gluing22)
+     adapts FromProdToJac.
 
 2. KLPT2 proof-of-concept
    https://github.com/KLPT2/KLPT2
@@ -20,7 +22,7 @@ permission notice in its header.
    - klpt2/cdklpt.py: a reimplementation, with bug fixes.
    - klpt2/iko.py: parts based on the same code.
 
-The Richelot isogenies (richelot22 in abelian_surface/abelian_surface.py)
+The Richelot isogenies (richelot22 in abelian_surface/jacobian_g2.py)
 follow the formulae of S. Kunzweiler, "Efficient computation of
 (2^n,2^n)-isogenies" (https://ia.cr/2022/990). Her accompanying code,
 https://github.com/sabrinakunzweiler/richelot-isogenies, is released under

@@ -2,7 +2,7 @@ r"""
 Run every test file of the ``scripts`` library.
 
 Each ``test_*.py`` in this folder is run in its own process, with the same
-arguments; the doctests of the modules are run separately with
+arguments. The doctests of the modules are run separately with
 ``sage -t``.
 
 Usage::

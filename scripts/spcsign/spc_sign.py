@@ -15,7 +15,7 @@ to `\mu` is a matrix `\gamma \in \mathrm{M}_2(\mathcal{O}_0)` with
 far above `p`. A walk of `n` `(2,2)`-steps from `\mu_0` gives a connection of
 degree `2^n`, and for `2^n` around `p` no polynomial-time algorithm is known
 that finds one from `\mu_0` and `\mu` alone. This is the *short polarised
-connection problem* SPC; :class:`SPC` builds instances (a public base vertex,
+connection problem* SPC. :class:`SPC` builds instances (a public base vertex,
 key pairs) and checks solutions, and :meth:`SPC.connections` is the
 exhaustive search for all solutions of a given degree, i.e., the generic
 attack.
@@ -89,13 +89,13 @@ class SPC(SageObject):
 
     - ``iko`` -- an :class:`IKO` instance (`p \equiv 3 \pmod 4`)
 
-    - ``n`` -- positive integer; secret walks have `n` `(2,2)`-steps
+    - ``n`` -- positive integer. Secret walks have `n` `(2,2)`-steps
 
-    - ``base`` -- (default: ``None``) principal polarisation `\mu_0`; if
+    - ``base`` -- (default: ``None``) principal polarisation `\mu_0`. If
       ``None``, the end of a public random walk of ``base_steps`` steps from
       `I_2`
 
-    - ``base_steps`` -- (default: ``None``) length of that walk; if ``None``,
+    - ``base_steps`` -- (default: ``None``) length of that walk. If ``None``,
       twice the bit length of `p`
 
     EXAMPLES::
@@ -150,7 +150,7 @@ class SPC(SageObject):
         ``λ``.
 
         Each step is one of the :attr:`IKO.matrices22` whose codomain is
-        principally polarised; it is rejected if the composite becomes
+        principally polarised. It is rejected if the composite becomes
         divisible by `2` (a backtrack). The codomain is reduced with
         :meth:`IKO.reduce_polarisation` after every step.
 
@@ -415,7 +415,7 @@ class SPC(SageObject):
 
         This is the exhaustive search: list every `v_1` with `Q_\mu(v_1) =
         N s_0` by Fincke--Pohst enumeration in the rank-`8` lattice
-        `\mathcal{O}_0^2`; for each, solve the `\ZZ`-linear system `v_1^*
+        `\mathcal{O}_0^2`. For each, solve the `\ZZ`-linear system `v_1^*
         \mu v_2 = N r_0` and enumerate its solutions with `Q_\mu(v_2) = N
         t_0` in a lattice of rank at most `5`. The cost is dominated by the number of
         lattice vectors with `Q_\mu \le N s_0`, about `N^4 s_0^4 / p^2`.
@@ -429,7 +429,7 @@ class SPC(SageObject):
         - ``first`` -- boolean (default: ``False``); stop at the first
           connection, trying the `v_1` in random order
 
-        - ``stats`` -- (default: ``None``) dictionary; if given, it receives
+        - ``stats`` -- (default: ``None``) dictionary. If given, it receives
           ``'ball'`` (vectors enumerated), ``'shell'`` (vectors `v_1` with
           `Q_\mu(v_1) = N s_0`) and ``'tried'`` (shell vectors processed)
 
@@ -721,7 +721,7 @@ class SPCSign(SageObject):
 
     - ``N`` -- (default: ``256``) parties per repetition, a power of `2`
 
-    - ``tau`` -- (default: ``None``) repetitions; if ``None``,
+    - ``tau`` -- (default: ``None``) repetitions. If ``None``,
       `\lceil (128 - \mathrm{grind}) / \log_2 N \rceil`
 
     - ``grind`` -- (default: ``16``) grinding bits

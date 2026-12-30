@@ -1,6 +1,6 @@
 r"""
 Tests for ``support`` and ``positive_support`` of
-``HyperellipticJacobian_g2_generic``.
+``JacobianG2``.
 
 For every divisor class `P` (all shapes: `\deg u \in \{0, 1, 2\}`, every
 weight, `u` split, a square or irreducible) on degree-5, split degree-6 and
@@ -33,8 +33,7 @@ import time
 
 from sage.all import GF, polygen, set_random_seed
 
-from abelian_surface.abelian_surface import (
-    HyperellipticJacobian_g2_generic as Jac)
+from abelian_surface.jacobian_g2 import JacobianG2 as Jac
 from test_isogenies import (nonsquare, random_divisor,
                             random_point, special_divisors)
 

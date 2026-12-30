@@ -10,7 +10,7 @@ All code lives in `scripts/`, one Python package per topic:
 
 | Package | Contents | Main classes |
 |---|---|---|
-| `abelian_surface` | Surfaces, points, (2,2)-isogenies and their chains, duals, isomorphisms | `HyperellipticJacobian_g2_generic`, `EllipticProduct`, `AbelianSurfaceHom` |
+| `abelian_surface` | Surfaces, points, (2,2)-isogenies and their chains, duals, isomorphisms | `JacobianG2`, `EllipticProduct`, `AbelianSurfaceHom` |
 | `klpt2` | Quaternion matrices for isogenies of E₀², KLPT² on the superspecial graph | `IKO`, `KLPT2` |
 | `g2cgl` | Genus-2 CGL hash functions and attacks on them | `G2CGLHash`, `CDSHash`, `FlynnTiAttack`, `KLPT2Collision`, `OhashiOnukiAttack` |
 | `spcsign` | The short polarised connection problem and SPC-Sign | `SPC`, `SPCSign`, `IntSign`, `SPCEll` |
@@ -33,7 +33,7 @@ from any directory.
 
 ## abelian_surface: surfaces and (2,2)-isogenies
 
-`HyperellipticJacobian_g2_generic` is the Jacobian of a genus-2 curve
+`JacobianG2` is the Jacobian of a genus-2 curve
 y² = f(x) with deg f = 5 or 6. `EllipticProduct` is E₁ × E₂ with the product
 polarisation. Both share the methods of the mixin `AbelianSurface`. Jacobian
 points are Mumford pairs (u, v), with a weight for degree-6 models, and every
@@ -54,8 +54,8 @@ F = GF((6143, 2), 'ω', modulus=[1, 0, 1])     # F_p² = F_p(i), i² = -1
 x = polygen(F)
 
 # A Richelot isogeny, evaluated on a divisor class
-J = HyperellipticJacobian_g2_generic(x**6 + 2*x**5 + 3*x + 7)
-φ = J.isogeny22(J.max_iso_22_subgroup_gens()[0])
+J = JacobianG2(x**6 + 2*x**5 + 3*x + 7)
+φ = J.isogeny22(J.isogeny22_kernels()[0])
 D = J.lift_xx(F(2), F(3))
 assert φ(D + D) == φ(D) + φ(D)
 
@@ -63,7 +63,7 @@ assert φ(D + D) == φ(D) + φ(D)
 E1 = EllipticCurve(F, [-1, 0])
 E2 = EllipticCurve(F, [0, -1, 0, -4, 4])
 A = EllipticProduct(E1, E2)
-ψ = A.isogeny22(A.max_iso_22_subgroup_gens()[-1])
+ψ = A.isogeny22(A.isogeny22_kernels()[-1])
 print(ψ.codomain())                           # a Jacobian
 ```
 
@@ -77,7 +77,7 @@ Other methods:
 - `A.is_isotropic(gens)` checks a kernel, and `A.division_points(P, n)`
   divides a point.
 - `J.isomorphisms(other)`, `J.is_isomorphic(other)` and
-  `HyperellipticJacobian_g2_generic.jacobian_from_invariants(ic)` (Mestre)
+  `JacobianG2.jacobian_from_invariants(ic)` (Mestre)
   handle isomorphism classes.
 - Kernels that are not rational are computed over an extension field
   (`extended_surface`, `change_ring`). Points over the smaller field are base

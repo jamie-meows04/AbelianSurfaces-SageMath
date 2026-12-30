@@ -115,14 +115,15 @@ from sage.structure.element import Vector
 from sage.structure.sage_object import SageObject
 
 from abelian_surface.abelian_surface import (
-    AbelianSurfaceHom, EllipticCurvePoint, EllipticProduct, FieldElt, Int,
-    KernelGens, Mat, ProductPoint)
+    AbelianSurfaceHom, EllipticCurvePoint, FieldElt, Int, KernelGens, Mat)
+from abelian_surface.elliptic_product_point_set import ProductPoint
+from abelian_surface.elliptic_product import EllipticProduct
 
 Quaternion = QuaternionAlgebraElement_rational_field
 
 
 # ----------------------------------------------------------------------------
-# Number theory helpers
+# number theory helpers
 # ----------------------------------------------------------------------------
 
 def _cornacchia_prime(q: Integer) -> tuple[Integer, Integer] | None:
@@ -201,14 +202,16 @@ def _two_squares(n: Integer, bound: int = 2 ** 12
     if n == 0:
         return (ZZ(0), ZZ(0))
     # An odd part which is 3 modulo 4 has a prime factor 3 modulo 4 to an
-    # odd power. This rejects half of all n before any trial division.
+    # odd power.
+    # This rejects half of all n before any trial division.
     if (n >> n.valuation(2)) % 4 == 3:
         return None
     F = n.factor(limit=bound)
-    # Check every factor before running Cornacchia on any of them: most n
-    # are rejected, and then the square roots of -1 would be wasted. A
-    # prime 3 modulo 4 to an odd power, or such a cofactor above the bound
-    # (prime or not), rules n out; the costly primality test comes last.
+    # Check every factor before running Cornacchia on any of them.
+    # Most n are rejected, and then the square roots of -1 would be wasted.
+    # A prime 3 modulo 4 to an odd power, or such a cofactor above the bound
+    # (prime or not), rules n out.
+    # The costly primality test comes last.
     if any(q % 4 == 3 and e % 2 for q, e in F):
         return None
     if any(q > bound and not q.is_pseudoprime() for q, _ in F):
@@ -225,7 +228,7 @@ def _two_squares(n: Integer, bound: int = 2 ** 12
 
 
 # ----------------------------------------------------------------------------
-# The IKO correspondence
+# the IKO correspondence
 # ----------------------------------------------------------------------------
 
 #: an entry of a quaternion matrix: a quaternion or a rational number
@@ -248,7 +251,7 @@ class IKO(SageObject):
     to matrices in `\mathrm{M}_2(\mathcal{O}_0)`, where `\mathcal{E}_0: y^2 =
     x^3 + x` over `\GF{p^2}` and `\mathcal{O}_0 \cong
     \operatorname{End}\mathcal{E}_0` is a maximal order of the quaternion
-    algebra `\mathbb{H}_p = (-1, -p \mid \QQ)`; see [CDKLPT2025]_. Isogenies
+    algebra `\mathbb{H}_p = (-1, -p \mid \QQ)`. See [CDKLPT2025]_. Isogenies
     `\mathcal{A}_0 \to \mathcal{A}` are encoded by matrices, and principal
     polarisations by Hermitian matrices (see :meth:`is_polarisation`).
 
@@ -476,7 +479,7 @@ class IKO(SageObject):
 
         Exactly 15 of these kernels are maximal isotropic for the product
         polarisation, i.e., give `(2,2)`-isogenies with a principally polarised
-        codomain; see the tests below and :meth:`codomain`.
+        codomain. See the tests below and :meth:`codomain`.
 
         The action of `\zeta = (i + j)/2` and `\xi = (1 + k)/2` on
         `E_0[2]` depends on `p \bmod 8`, so there are two lists, one for
@@ -591,7 +594,7 @@ class IKO(SageObject):
         .. NOTE::
 
             Use the shorter alias :meth:`matrix`, i.e., ``iko.matrix(a, b, c,
-            d)``; ``IKO_Matrix`` is kept for compatibility.
+            d)``. ``IKO_Matrix`` is kept for compatibility.
 
         INPUT:
 
@@ -757,7 +760,7 @@ class IKO(SageObject):
         checks that `a, d` are positive integers, `b \in \mathcal{O}_0`, `c =
         \bar b`, and `ad - bc = 1`.
 
-        This can be called on an instance or on the class; in the latter case,
+        This can be called on an instance or on the class. In the latter case,
         ``self`` is either an :class:`IKO` or the order `\mathcal{O}_0`.
 
         INPUT:
@@ -845,7 +848,7 @@ class IKO(SageObject):
         return λ, u
 
     # ------------------------------------------------------------------
-    # Random input
+    # random input
     # ------------------------------------------------------------------
 
     def represent_integer(self, M: Integer, tries: int = 10000
@@ -977,7 +980,7 @@ class IKO(SageObject):
 
         A quaternion `\alpha = a + bi + cj + dk \in \mathcal{O}_0` acts on
         `\mathcal{E}_0` by `a + b\iota + c\pi + d\iota\pi` (see :meth:`ι` and
-        :meth:`π`); if `\alpha` has denominator `n`, the action is computed on
+        :meth:`π`). If `\alpha` has denominator `n`, the action is computed on
         an `n`-division point of ``P``. A matrix `\begin{pmatrix} a & b \\ c &
         d \end{pmatrix}` acts on `\mathcal{A}_0` by `(P_1, P_2) \mapsto (aP_1 +
         bP_2, cP_1 + dP_2)`.
@@ -1318,7 +1321,7 @@ class IKO(SageObject):
         coordinates of its kernel modulo `2`.
 
         A matrix `\gamma` factors through `\varphi` if and only if `M B = 0`,
-        where `M` is the action of `\gamma` modulo `2`; this is a cheap test
+        where `M` is the action of `\gamma` modulo `2`. This is a cheap test
         on a `4 \times 2` matrix over `\GF{2}`.
 
         This is used by :meth:`factor_matrix22`.
@@ -1522,7 +1525,7 @@ class IKO(SageObject):
           codomain polarisation `\mu = 2^e (\gamma^{-1})^* \gamma^{-1}` is
           principal, i.e., that the kernel is maximal isotropic
 
-        OUTPUT: a matrix `\gamma` with :meth:`degrd` `2^e`; the polarisation
+        OUTPUT: a matrix `\gamma` with :meth:`degrd` `2^e`. The polarisation
         of the codomain is ``IKO.codomain(γ, iko.I2)``
 
         EXAMPLES::
@@ -1610,18 +1613,18 @@ class IKO(SageObject):
         This is the first part (Steps 1--6) of Algorithm 5
         (MatrixToIsogeny22) of [CDKLPT2025]_, Section 5.2. At each step, the
         kernel of `\gamma` on `\mathcal{A}_0[2]` is computed by linear algebra
-        modulo `2` (see :meth:`_action_matrix`); a subgroup `G` of it
+        modulo `2` (see :meth:`_action_matrix`). A subgroup `G` of it
         isomorphic to `(\ZZ/2\ZZ)^2` gives the matrix `\gamma_1` of
         :attr:`matrices22` with kernel `G`, and `\gamma \gets \gamma
         \gamma_1^{-1}`, which lies in `\mathrm{M}_2(\mathcal{O}_0)` since
         `G \subseteq \ker \gamma`. The subgroup is chosen so that `\gamma_1`
         is polarised from the current polarisation (starting from
-        `\lambda`); for a `(2^e, 2^e)`-kernel it is unique, and the only
+        `\lambda`). For a `(2^e, 2^e)`-kernel it is unique, and the only
         candidates tested are the `35` kernels of :attr:`matrices22` (see
         :attr:`_kernel_bases22`). The unit left at the end is absorbed into
         `\gamma_e`. Each `\gamma_i` is then composed with a unit of
         `\mathrm{GL}_2(\mathcal{O}_0)`, so that its codomain polarisation is
-        reduced (:meth:`reduce_polarisation`); otherwise the entries of the
+        reduced (:meth:`reduce_polarisation`). Otherwise the entries of the
         polarisations grow linearly with `e`. No point of order more than `2`
         is needed, so this works
         for any `e`, e.g., for the output of KLPT`^2`, whose reduced degree is
@@ -1631,7 +1634,7 @@ class IKO(SageObject):
         ``IKO.codomain(γ_i, λ_{i-1})``. Converting each `\gamma_i` into an
         isogeny `\mathcal{A}_{i-1} \to \mathcal{A}_i` needs the kernel of
         `\gamma_i \cdots \gamma_1` in `\mathcal{A}_0[2^i]`, which is rational
-        only for `2^i \mid p + 1`; see :meth:`matrix_to_isogeny`.
+        only for `2^i \mid p + 1`. See :meth:`matrix_to_isogeny`.
 
         INPUT:
 
@@ -1862,7 +1865,7 @@ class IKO(SageObject):
         result is the `4 \times 4` matrix whose rows are the coordinates of its
         entries, read row by row.
 
-        This can be called on an instance or on the class; in the latter case,
+        This can be called on an instance or on the class. In the latter case,
         ``self`` is either an :class:`IKO` or the order `\mathcal{O}_0`.
 
         INPUT:

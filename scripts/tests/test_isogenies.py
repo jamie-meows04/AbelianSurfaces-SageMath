@@ -27,8 +27,8 @@ import time
 
 from sage.all import GF, EllipticCurve, ZZ, polygen, prod, set_random_seed
 
-from abelian_surface.abelian_surface import (
-    EllipticProduct, HyperellipticJacobian_g2_generic as Jac)
+from abelian_surface.jacobian_g2 import JacobianG2 as Jac
+from abelian_surface.elliptic_product import EllipticProduct
 from abelian_surface.third_party.richelot_aux import (
     FromJacToProd)
 
@@ -291,18 +291,21 @@ def run():
         J = Jac(f)
         Gs = (x ** 2 - ν, (x - rts[0]) * (x - rts[1]))
         φ = J.isogeny22(Gs)
-        check("non-rational kernel: codomain over extension",
-              φ.codomain().base_ring().degree() > 2,
+        check("non-rational kernel: codomain over the base field",
+              φ.codomain().base_ring() == F,
               str(φ.codomain().base_ring()))
         ok, tot = hom_check(φ, J, n // 2)
         check("non-rational kernel hom", ok == tot, f"{ok}/{tot}")
 
-        # Kernel only defined over an extension (from max_iso_22...)
-        gens = [g for g in J.max_iso_22_subgroup_gens()
+        # Kernel only defined over an extension (from isogeny22_kernels)
+        gens = [g for g in J.isogeny22_kernels()
                 if g[0].parent().base_ring() != F]
         φ = J.isogeny22(gens[0])
         ok, tot = hom_check(φ, J, n // 4)
         check("kernel over extension hom", ok == tot, f"{ok}/{tot}")
+        check("kernel over extension: codomain over its field",
+              φ.codomain().base_ring() == gens[0][0].parent().base_ring(),
+              str(φ.codomain().base_ring()))
         check("kernel over extension kernel", kernel_check(φ))
 
         # Elliptic products: product, gluing, anti-isometry, extension
@@ -315,7 +318,7 @@ def run():
                                              + e[0] * e[2], -prod(e)])
         E1, E2 = full_2_torsion(), full_2_torsion()
         A = EllipticProduct(E1, E2)
-        for i, K in enumerate(A.max_iso_22_subgroup_gens()):
+        for i, K in enumerate(A.isogeny22_kernels()):
             φ = A.isogeny22(K)
             kind = 'product22' if i < 9 else 'gluing22'
             ok = sum(φ(P + Q) == φ(P) + φ(Q) for P, Q in
@@ -337,7 +340,7 @@ def run():
             if E3.two_division_polynomial().is_irreducible():
                 break
         A = EllipticProduct(E1, E3)
-        K = A.max_iso_22_subgroup_gens()[0]
+        K = A.isogeny22_kernels()[0]
         φ = A.isogeny22(K)
         ok = sum(φ(P + Q) == φ(P) + φ(Q) for P, Q in
                  [(A(E1.random_point(), E3.random_point()),
@@ -358,7 +361,8 @@ def run():
             pts = [P for P in J.curve().points() if P[2]]
             pts = pts[:60]
             if J.polynomial().degree() == 6 and not J.curve().is_split():
-                # inert: no divisors with deg u = 1; pair with a fixed point
+                # inert: no divisors with deg u = 1
+                # pair with a fixed point
                 Q, x = pts[0], J.polynomial().parent().gen()
                 divs = [J((x - P[0]) * (x - Q[0]),
                           Q[1] + (P[1] - Q[1]) / (P[0] - Q[0]) * (x - Q[0]))
